@@ -17,6 +17,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install TypeScript (tsc is absent on Windows runners)
+        run: npm install -g typescript
       - name: Formatting
         run: cargo fmt --all -- --check
       - name: Check

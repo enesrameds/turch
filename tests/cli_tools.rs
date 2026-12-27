@@ -26,6 +26,14 @@ impl Drop for Source {
     }
 }
 
+/// `turch native` writes `.exe` on Windows and `.out` elsewhere
+/// (see `native_command` in `src/cli.rs`).
+fn native_executable(source: &Source) -> PathBuf {
+    source
+        .path
+        .with_extension(if cfg!(windows) { "exe" } else { "out" })
+}
+
 fn cli(args: &[&str]) -> (i32, String, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_turch"))
         .args(args)
@@ -431,7 +439,7 @@ fn native_builds_and_runs_an_executable() {
     assert_eq!(code, 0, "stderr: {stderr}");
     assert!(stdout.contains("Built"), "{stdout}");
 
-    let executable = source.path.with_extension("exe");
+    let executable = native_executable(&source);
     let output = std::process::Command::new(&executable).output().unwrap();
     assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "10");
     let _ = std::fs::remove_file(&executable);
@@ -517,7 +525,7 @@ fn native_rebuilds_only_when_sources_change() {
     assert_eq!(code, 0, "{stderr}");
     assert!(third.contains("Built"), "{third}");
 
-    let _ = fs::remove_file(source.path.with_extension("exe"));
+    let _ = fs::remove_file(native_executable(&source));
     let _ = fs::remove_file(source.path.with_extension("native.c"));
 }
 
@@ -704,7 +712,7 @@ fn native_unary_negation_links_and_runs() {
     let path = source.path.to_string_lossy();
     let (code, _stdout, stderr) = cli(&["native", &path]);
     assert_eq!(code, 0, "gcc must accept the generated C: {stderr}");
-    let executable = source.path.with_extension("exe");
+    let executable = native_executable(&source);
     let output = Command::new(&executable).output().unwrap();
     assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "-1");
     let _ = fs::remove_file(&executable);

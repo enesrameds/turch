@@ -642,7 +642,12 @@ fn js_build_writes_the_module_and_source_map() {
 
 #[test]
 fn ts_types_are_stripped_and_host_code_runs() {
-    if !node_available() {
+    if !node_available() || !tsc_available() {
+        assert!(
+            std::env::var("TURCH_REQUIRE_TOOLCHAINS").is_err(),
+            "node/tsc required but missing (TURCH_REQUIRE_TOOLCHAINS is set)"
+        );
+        eprintln!("skipping: node or tsc is not installed");
         return;
     }
     let workspace = Workspace::new();
@@ -657,6 +662,14 @@ fn ts_types_are_stripped_and_host_code_runs() {
 
 #[test]
 fn ts_type_error_is_reported_at_the_host_line() {
+    if !tsc_available() {
+        assert!(
+            std::env::var("TURCH_REQUIRE_TOOLCHAINS").is_err(),
+            "tsc required but missing (TURCH_REQUIRE_TOOLCHAINS is set)"
+        );
+        eprintln!("skipping: tsc is not installed");
+        return;
+    }
     let workspace = Workspace::new();
     let file = workspace.write(
         "typeerr.ts",
