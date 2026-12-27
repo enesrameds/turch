@@ -6,7 +6,7 @@ export const pages = [
     nav: "Home",
     group: "Start",
     description:
-      "A statically typed, general-purpose programming language in active development. The current source tree is 0.2.0-beta (prepared, not published; last published release is 0.1.0-beta): a tested interpreter written in Rust.",
+      "A statically typed, general-purpose programming language in active development. The current source tree is 0.2.0-beta (published 2026-12-28; last published release is 0.1.0-beta): a tested interpreter written in Rust.",
     home: true,
   },
   {

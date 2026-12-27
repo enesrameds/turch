@@ -1,6 +1,6 @@
 # TURCH Compiler and Language Limitations
 
-Version: `0.2.0-beta` (prepared, not published; last published release is `0.1.0-beta`, 2026-11-30)
+Version: `0.2.0-beta` (published 2026-12-28; previous published release `0.1.0-beta`, 2026-11-30)
 This document records what TURCH does **not** do. It is deliberately blunt: a
 limitation that is written down cannot be mistaken for a bug, and a feature
 that is absent cannot silently misbehave.

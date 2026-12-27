@@ -3,8 +3,8 @@
 **One language. Every possibility.**
 
 TURCH is a statically typed, general-purpose programming language in early
-development. The last published release is `0.1.0-beta` (2026-11-30); the
-current source tree is `0.2.0-beta` (prepared, not published) with many later
+development. The last published release before it is `0.1.0-beta` (2026-11-30); the
+current source tree is `0.2.0-beta` (published 2026-12-28) with many later
 features, written in Rust with no third-party dependencies.
 
 This repository contains the language implementation, its test suite, runnable

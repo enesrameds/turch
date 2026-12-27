@@ -259,7 +259,7 @@ function renderSidebarBlock() {
       </nav>
       <div class="sidebar-note">
         <span class="status-dot"></span>
-        <span>${version} · Early development (prepared, not published)</span>
+        <span>${version} · Early development (published 2026-12-28)</span>
       </div>
     </aside>`;
 }

@@ -3,9 +3,8 @@
 All notable changes to TURCH are recorded here. The project uses pre-1.0
 versioning: language and CLI behavior may change between minor releases.
 
-`0.1.0-beta` is the last **published** release. The source tree is now
-`0.2.0-beta` (prepared, not published): its changelog entry is below. Future
-work goes under "Unreleased".
+`0.2.0-beta` was published on 2026-12-28. The previous published release is
+`0.1.0-beta` (2026-11-30). Future work goes under "Unreleased".
 
 ## Unreleased
 
@@ -24,7 +23,7 @@ It is not production-ready.
 ### 30-phase mission
 
 - Added `TURCH_30_PHASE_FINAL_REPORT.md`: the summary of the 30-phase engineering mission (language, runtime, tooling, polyglot, research), with exact test counts and remaining limitations.
-- No release was created by that mission; the version was later prepared as `0.2.0-beta` (see "Versioning" below).
+- No release was created by that mission; the version was later released as `0.2.0-beta` (see "Versioning" below).
 
 ### Benchmark suite
 
@@ -262,8 +261,8 @@ It is not production-ready.
 ### Versioning
 
 This snapshot contains far more than the original beta. The version is
-prepared as `0.2.0-beta` in `Cargo.toml` and `LANGUAGE_VERSION`; it is not yet
-published (the last published release remains `0.1.0-beta`, 2026-11-30). See
+`0.2.0-beta` in `Cargo.toml` and `LANGUAGE_VERSION`, published 2026-12-28
+(the previous published release is `0.1.0-beta`, 2026-11-30). See
 `RELEASE_HISTORY_AUDIT.md` for the history behind this split.
 
 ## 0.1.0-beta — 2026-11-30

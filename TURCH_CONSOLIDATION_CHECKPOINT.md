@@ -11,8 +11,8 @@ Ecosystem and Lab missions are unified).
 | `cargo test --all-targets` | **788 passed, 0 failed** (re-verified 2026-12-28 after slot-locals) |
 | `cargo test --manifest-path lab/Cargo.toml` | **66 passed, 0 failed** (5 ignored) |
 | `cargo fmt` | clean (run this session) |
-| Version | `0.2.0-beta` prepared in `Cargo.toml`/`LANGUAGE_VERSION`; last **published** release remains `0.1.0-beta` (2026-11-30) |
-| CI | `.github/workflows/ci.yml` added (Windows+Ubuntu, host toolchains, lab); **no remote run verified yet** — not committed/pushed |
+| Version | `0.2.0-beta` in `Cargo.toml`/`LANGUAGE_VERSION`, **published 2026-12-28** (tag `v0.2.0-beta`); previous release `0.1.0-beta` (2026-11-30) |
+| CI | `.github/workflows/ci.yml` (Windows+Ubuntu, host toolchains, lab); **remote run 52183020196 green on all jobs** (2026-12-28); repo `github.com/enesrameds/turch` |
 | Git | `master` with no commits yet; everything untracked; no other branches or worktrees |
 
 ## Repository state
@@ -48,7 +48,7 @@ The current development state is documented in:
 | 4 Compiler and backend maturity | In progress; slot-based VM locals DONE 2026-12-28; open: IR as the production path |
 | 5 Ecosystem maturity | In progress; open: network registry protocol (local index+cache implemented), comment-position-perfect formatting (comments are preserved, position may canonicalize) |
 | 6 Real-world validation | Started (`polyglot/apps`, `examples/project`) |
-| 7 Release readiness | Not yet; CI workflow defined locally but no remote run verified, no release process, Windows-verified locally |
+| 7 Release readiness | 0.2.0-beta published 2026-12-28 with green remote CI; ongoing per-release process |
 
 ## Next actions
 
@@ -68,8 +68,8 @@ The current development state is documented in:
    remains the semantic reference and default engine. Suite: 788 passed.
 4. ~~Comment-preserving formatter~~ - DONE with caveat: comments preserved by
    the canonical printer; expression-internal comments may move to block end.
-5. ~~Establish CI~~ - workflow added locally; still needs a first remote run
-   (requires commit/push authorization) before claiming CI green.
+5. ~~Establish CI~~ - DONE 2026-12-28: repo pushed, remote CI run
+   52183020196 green on all jobs (Windows, Ubuntu, host toolchains, lab).
 6. Positional `--vm` flag regression (`vm_flag_is_positional`) - DONE
    2026-12-28 (test corrected to `check --vm <file>`; after-file `--vm` stays a
    program argument). Full suite then 787 passed, lab 66 passed.
