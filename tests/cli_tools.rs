@@ -720,6 +720,35 @@ fn native_unary_negation_links_and_runs() {
 }
 
 #[test]
+fn parallel_native_builds_in_one_directory_do_not_race() {
+    // Regression: `turch native` writes fixed-name runtime files
+    // (turch_runtime.c/.h) into the source directory. Parallel builds used
+    // to truncate each other's runtime file while gcc was reading it,
+    // producing undefined references to `sp`/`stack` on Linux CI.
+    if Command::new("gcc").arg("--version").output().is_err() {
+        eprintln!("skipping: gcc is not installed");
+        return;
+    }
+    for _ in 0..3 {
+        let a = Source::new("print(1)\n");
+        let b = Source::new("print(2)\n");
+        let pa = a.path.to_string_lossy().into_owned();
+        let pb = b.path.to_string_lossy().into_owned();
+        let (ra, rb) = std::thread::scope(|scope| {
+            let ha = scope.spawn(|| cli(&["native", &pa]));
+            let hb = scope.spawn(|| cli(&["native", &pb]));
+            (ha.join().unwrap(), hb.join().unwrap())
+        });
+        assert_eq!(ra.0, 0, "stderr: {}", ra.2);
+        assert_eq!(rb.0, 0, "stderr: {}", rb.2);
+        let _ = fs::remove_file(native_executable(&a));
+        let _ = fs::remove_file(native_executable(&b));
+        let _ = fs::remove_file(a.path.with_extension("native.c"));
+        let _ = fs::remove_file(b.path.with_extension("native.c"));
+    }
+}
+
+#[test]
 fn install_records_an_index_dependency() {
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let root = std::env::temp_dir().join(format!("turch_install_{}_{}", std::process::id(), id));

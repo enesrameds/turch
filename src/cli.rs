@@ -1167,6 +1167,22 @@ fn debug_command(args: &[OsString]) -> i32 {
 ///
 /// EXPERIMENTAL: only the IR scalar subset is supported. The pipeline is
 /// TURCH -> checked AST -> IR -> C -> system C compiler -> executable.
+/// Write a generated artifact atomically (temp file + rename). The linked
+/// runtime files (`turch_runtime.c/.h`) have fixed names in the source
+/// directory, so parallel `turch native` builds in one directory must never
+/// observe a truncated file while gcc is reading it.
+fn write_atomic(target: &Path, contents: &str) -> std::io::Result<()> {
+    let temp = target.with_extension(format!("tmp{}", std::process::id()));
+    fs::write(&temp, contents)?;
+    match fs::rename(&temp, target) {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            let _ = fs::remove_file(&temp);
+            Err(error)
+        }
+    }
+}
+
 fn native_command(args: &[OsString]) -> i32 {
     let mut path: Option<&OsString> = None;
     let mut executable: Option<std::path::PathBuf> = None;
@@ -1258,7 +1274,7 @@ fn native_command(args: &[OsString]) -> i32 {
         return EXIT_SUCCESS;
     }
     for (target, contents) in &artifacts {
-        if let Err(error) = fs::write(target, contents) {
+        if let Err(error) = write_atomic(target, contents) {
             eprintln!("error: could not write `{}`: {error}", target.display());
             return EXIT_USAGE_ERROR;
         }
