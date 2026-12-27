@@ -1,0 +1,22 @@
+import status
+
+fn label_for(code: Int) -> Result[String, String] {
+    let parsed = status.from_code(code)?
+    return Ok(status.label(parsed))
+}
+
+fn safe_label(code: Int) -> String {
+    return match status.from_code(code) {
+        Ok(parsed) => status.label(parsed),
+        Err(message) => message,
+    }
+}
+
+print(label_for(1))
+print(label_for(9))
+print(safe_label(2))
+print(safe_label(9))
+// expect: Ok("active")
+// expect: Err("unknown status")
+// expect: paused
+// expect: unknown status

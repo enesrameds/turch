@@ -1,0 +1,5 @@
+2026-12-15 10:00:00 INFO server started
+2026-12-15 10:00:01 WARN slow request
+2026-12-15 10:00:02 ERROR timeout
+2026-12-15 10:00:03 INFO request ok
+2026-12-15 10:00:04 DEBUG trace

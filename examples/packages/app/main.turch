@@ -1,0 +1,6 @@
+// Run from this directory: turch run main.turch
+// The `helper` package is declared in turch.pkg, so `import helper` finds
+// ../helper/helper.turch without copying files.
+import helper
+print(helper.greet("turch"))
+print(helper.double(21))

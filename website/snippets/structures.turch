@@ -1,0 +1,25 @@
+// Structures, nested structures, field access, and field assignment.
+struct Address {
+    city: String,
+}
+
+struct User {
+    name: String,
+    age: Int,
+    address: Address,
+}
+
+let user = User {
+    name: "Enes",
+    age: 17,
+    address: Address { city: "Istanbul" }
+}
+
+print(user.name)
+print(user.address.city)
+
+user.age = 18
+user.address = Address { city: "Ankara" }
+
+print(user.age)
+print(user.address.city)

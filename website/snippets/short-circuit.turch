@@ -1,0 +1,7 @@
+let ready = false
+
+if ready && (1 / 0 == 0) {
+    print("unreachable")
+} else {
+    print("short-circuited")
+}

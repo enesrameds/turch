@@ -1,0 +1,14 @@
+fn make_adder(base: Int) -> fn(Int) -> Int {
+    return fn(x: Int) -> Int {
+        return base + x
+    }
+}
+
+let add_ten = make_adder(10)
+let add_hundred = make_adder(100)
+print(add_ten(1))
+print(add_hundred(1))
+print(add_ten(add_hundred(0)))
+// expect: 11
+// expect: 101
+// expect: 110

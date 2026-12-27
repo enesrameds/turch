@@ -1,0 +1,39 @@
+// A tour of the standard library modules that work without host state.
+import math
+import string
+import collections
+import path
+import json
+import testing
+import error
+print(math.abs(-7))
+print(math.sqrt(17))
+print(math.clamp(15, 0, 10))
+print(math.pow(2, 10))
+print(math.floor(2.9))
+print(math.round(2.5))
+print(string.upper("turch"))
+print(string.trim("  padded  "))
+print(string.replace("a-b-c", "-", "+"))
+let parts = string.split("red,green,blue", ",")
+print(parts[2])
+print(string.index_of("hello", "ll"))
+let numbers = [3, 1, 2]
+print(collections.len(numbers))
+print(collections.contains(numbers, 2))
+print(collections.reverse(numbers))
+print(numbers)
+print(path.file_name("src/examples/demo.turch"))
+print(path.parent("src/examples/demo.turch"))
+print(path.extension("src/examples/demo.turch"))
+let document = "{\"name\": \"turch\", \"stars\": 5}"
+print(json.is_valid(document))
+// `json.get` returns the rendered JSON text of the value, so a JSON string
+// keeps its quotes in the Result payload.
+print(json.get(document, "name"))
+print(json.at("[10, 20, 30]", 1))
+testing.assert(1 + 1 == 2)
+testing.assert_eq(4, 2 + 2)
+testing.assert_eq_str("ab", "a" + "b")
+let context = error.context("Parse failed", "unexpected token")
+print(error.render(context))

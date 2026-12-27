@@ -1,0 +1,230 @@
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="status-dot"></span> TURCH 0.2.0-beta · Early development</p>
+    <h1>One language. <br>Every possibility.</h1>
+    <p class="hero-lede">
+      TURCH is a general-purpose programming language in active development.
+      The first beta is deliberately small: a statically typed core, a real
+      compiler frontend, and a tested tree-walking interpreter written in Rust.
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="getting-started.html">Get started</a>
+      <a class="button" href="language-tour.html">Explore the language</a>
+      <a class="button" href="#try">Try in browser</a>
+    </div>
+  </div>
+  <div class="hero-aside">
+    {{example:hello}}
+    <p class="hero-output-label">OUTPUT</p>
+    <pre class="hero-output"><code>Hello, TURCH!</code></pre>
+  </div>
+</section>
+
+<section class="beta-strip" aria-label="Release status">
+  <div class="beta-strip-inner">
+    <span><span class="status-dot"></span><strong>Version 0.2.0-beta (prepared)</strong></span>
+    <span>Tree-walking interpreter</span>
+    <span>Local-path dependency prototype</span>
+    <span>MIT licensed</span>
+    <span>Offline-first site</span>
+  </div>
+</section>
+
+<section class="home-section">
+  <p class="eyebrow">Current status</p>
+  <h2 id="status">A real foundation, not a finished platform.</h2>
+  <p class="section-lede">
+    TURCH does not claim to support systems programming, games, mobile apps, or
+    the web today. It claims to have a coherent, tested starting point. The
+    table below is the honest boundary of the current source tree (0.2.0-beta, prepared but not published; the last published release is 0.1.0-beta).
+  </p>
+  <div class="split-section">
+    <div class="split-copy">
+      <p>
+        The beta implements a complete frontend and a working interpreter for a
+        compact language: variables, static types, functions, conditions, loops,
+        structures, collections, enums, <code>Result</code> values, closures, generics,
+        traits, and local modules.
+      </p>
+      <p>
+        An experimental bytecode VM covers a scalar subset, and experimental
+        native (IR to C to gcc) and WebAssembly backends exist. A network
+        registry-backed package manager and automatic memory management remain
+        future work. Local package tooling (<code>turch deps</code>), an
+        experimental language server, and a REPL exist but are not yet
+        production tooling.
+      </p>
+      <p><a href="roadmap.html">Read the full roadmap</a></p>
+    </div>
+    <div>
+      <table>
+        <thead>
+          <tr><th>Capability</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lexer, parser, and AST</td><td><span class="status implemented">Implemented</span></td></tr>
+          <tr><td>Static type checking</td><td><span class="status implemented">Implemented</span></td></tr>
+          <tr><td>Functions and recursion</td><td><span class="status implemented">Implemented</span></td></tr>
+          <tr><td>Conditions and loops</td><td><span class="status implemented">Implemented</span></td></tr>
+          <tr><td>Structures and collections</td><td><span class="status implemented">Implemented</span></td></tr>
+          <tr><td>Native executable output</td><td><span class="status experimental">Experimental</span></td></tr>
+          <tr><td>WebAssembly output</td><td><span class="status experimental">Experimental</span></td></tr>
+          <tr><td>Automatic memory management</td><td><span class="status research">Research</span></td></tr>
+          <tr><td>Package manager and tooling</td><td><span class="status experimental">Experimental</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="home-section">
+  <div class="split-section">
+    <div class="split-copy">
+      <p class="eyebrow">Installation</p>
+      <h2 id="install">Build the compiler from source.</h2>
+      <p>
+        The 0.2.0-beta source tree ships as source code (prepared, not published). There are no prebuilt binaries,
+        installers, or package-manager releases yet. You need a Rust toolchain
+        with Rust 1.75 or newer.
+      </p>
+      <p>
+        From the project directory, build an optimized binary and verify it:
+      </p>
+      <div class="command-line"><span class="prompt">$ </span>cargo build --release
+<span class="prompt">$ </span>./target/release/turch version</div>
+      <p class="note">
+        On Windows PowerShell, the binary is
+        <code>.\target\release\turch.exe</code>. On other platforms it is
+        <code>./target/release/turch</code>.
+      </p>
+      <p><a href="getting-started.html">Follow the complete setup guide</a></p>
+    </div>
+    <div>
+      <h3 style="margin-top: 0; font-size: 15px;">A first program</h3>
+      <p style="color: var(--text-muted); font-size: 14px;">
+        Save this as <code>hello.turch</code>, then run
+        <code>turch run hello.turch</code>.
+      </p>
+      {{example:hello}}
+      <p style="color: var(--text-muted); font-size: 13px;">
+        The CLI compiles the entire file before executing it. Type errors and
+        undefined names are reported with file, line, and column information.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="home-section" id="try-section">
+  <p class="eyebrow">Browser demo</p>
+  <h2 id="try">Try TURCH without installing anything.</h2>
+  <p class="section-lede">
+    Edit the source and press <strong>Run</strong>. The program is interpreted
+    directly in this page, with no network request and no Rust toolchain.
+  </p>
+  <div class="playground" data-playground>
+    <div class="playground-toolbar">
+      <label for="demo-example">Example</label>
+      <select id="demo-example" data-demo-example>
+        <option value="default">Guided example</option>
+        <option value="hello">Hello World</option>
+        <option value="arithmetic">Arithmetic</option>
+        <option value="conditions">Conditions</option>
+        <option value="loops">Loops</option>
+        <option value="functions">Functions</option>
+      </select>
+      <button class="button primary playground-run" type="button" data-demo-run>Run</button>
+      <button class="button" type="button" data-demo-reset>Reset</button>
+      <span class="playground-shortcut">Ctrl + Enter to run</span>
+    </div>
+    <div class="playground-grid">
+      <div class="playground-pane">
+        <div class="pane-header">
+          <span>main.turch</span>
+          <span>editable</span>
+        </div>
+        <textarea id="demo-source" data-demo-source spellcheck="false" aria-label="TURCH source code">fn greet(name: String) -&gt; String {
+    return "Hello, " + name
+}
+
+let total = 0
+for n in 1..6 {
+    if n % 2 == 1 {
+        total = total + n
+    }
+}
+
+print(greet("TURCH"))
+print("Odd sum:")
+print(total)</textarea>
+      </div>
+      <div class="playground-pane">
+        <div class="pane-header">
+          <span>Output</span>
+          <button class="pane-action" type="button" data-demo-clear>Clear</button>
+        </div>
+        <pre class="playground-output" data-demo-output aria-live="polite">Run the program to see its output.</pre>
+      </div>
+    </div>
+    <p class="playground-note">
+      <strong>Browser demo scope:</strong> this is a small JavaScript interpreter
+      for the playground, not the Rust compiler. It covers variables,
+      conditions, loops, and functions/recursion, and omits static checking,
+      checked 64-bit arithmetic, imports, and the standard library. For the
+      complete implementation, build TURCH and use <code>turch run</code>.
+    </p>
+  </div>
+</section>
+
+<section class="home-section">
+  <p class="eyebrow">Language snapshot</p>
+  <h2 id="language">Small enough to understand. Strict enough to trust.</h2>
+  <p class="section-lede">
+    The beta language is intentionally modest. Its rules are documented,
+    enforced, and covered by tests rather than implied by an aspirational
+    specification.
+  </p>
+  <ul class="feature-list">
+    <li><strong>Static types by default.</strong> Int, Float, String, Bool, and Void. No implicit numeric conversion.</li>
+    <li><strong>Local type inference.</strong> <code>let name = "Enes"</code> infers String; annotations are optional but checked.</li>
+    <li><strong>Explicit functions.</strong> Typed parameters and return types, top-level declarations, and a checked call depth.</li>
+    <li><strong>Structured control flow.</strong> <code>if</code>/<code>else</code>, exclusive integer ranges, <code>while</code>, <code>break</code>, and <code>continue</code>.</li>
+    <li><strong>Precise diagnostics.</strong> Stable error codes, real source spans, and suggestions for common mistakes.</li>
+    <li><strong>Structures and collections.</strong> Nominal records, arrays, tuples, typed maps, field and element access.</li>
+    <li><strong>Checked arithmetic.</strong> Integer overflow and division by zero are runtime errors, not silent corruption.</li>
+  </ul>
+  <p style="margin-top: 22px;"><a href="language-reference.html">Read the complete reference</a></p>
+</section>
+
+<section class="home-section">
+  <p class="eyebrow">Documentation</p>
+  <h2 id="documentation">Find the part you need.</h2>
+  <div class="docs-index">
+    <div class="docs-index-group">
+      <h3>Start</h3>
+      <a href="getting-started.html"><span class="docs-index-title">Getting Started</span><span class="docs-index-description">Build, run, check, and understand your first program.</span></a>
+      <a href="language-tour.html"><span class="docs-index-title">Language Tour</span><span class="docs-index-description">A guided path through the implemented language.</span></a>
+      <h3>Language</h3>
+      <a href="language-reference.html"><span class="docs-index-title">Language Reference</span><span class="docs-index-description">Grammar, types, semantics, and diagnostic codes.</span></a>
+      <a href="examples.html"><span class="docs-index-title">Examples</span><span class="docs-index-description">Complete programs with verified output.</span></a>
+    </div>
+    <div class="docs-index-group">
+      <h3>Toolchain</h3>
+      <a href="compiler-architecture.html"><span class="docs-index-title">Compiler Architecture</span><span class="docs-index-description">Pipeline, modules, memory model, and future backends.</span></a>
+      <a href="cli.html"><span class="docs-index-title">CLI Reference</span><span class="docs-index-description">Commands, arguments, output, and exit codes.</span></a>
+      <h3>Project</h3>
+      <a href="roadmap.html"><span class="docs-index-title">Roadmap</span><span class="docs-index-description">Implemented, planned, and research-only work.</span></a>
+      <a href="contributing.html"><span class="docs-index-title">Contributing</span><span class="docs-index-description">Setup, testing rules, and project conventions.</span></a>
+      <a href="changelog.html"><span class="docs-index-title">Changelog</span><span class="docs-index-description">Version history and known limitations.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="home-section">
+  <p class="eyebrow">Principles</p>
+  <h2 id="principles">What the beta is trying to prove.</h2>
+  <ol class="principles">
+    <li><strong>Clarity over surface area.</strong> A small language with complete rules is more useful than a large language full of exceptions.</li>
+    <li><strong>Honesty over presentation.</strong> Every implemented feature is tested. Every planned feature is labeled as such.</li>
+    <li><strong>Architecture before speed.</strong> The frontend is separated from execution so a bytecode VM or native backend can replace the interpreter later.</li>
+  </ol>
+</section>

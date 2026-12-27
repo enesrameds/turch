@@ -1,0 +1,8 @@
+target/
+*.pdb
+.DS_Store
+Thumbs.db
+
+# Benchmark comparison binaries
+benchmarks/*.exe
+

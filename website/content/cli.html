@@ -1,0 +1,255 @@
+<p class="note">
+  <span class="note-title">Command surface</span>
+  The CLI dispatches <code>run</code>, <code>check</code>, <code>build</code>,
+  <code>test</code>, <code>fmt</code>, <code>polyglot</code>, <code>clean</code>,
+  <code>doc</code>, <code>debug</code>, <code>native</code>, <code>backends</code>,
+  <code>deps</code>, <code>repl</code>, <code>lint</code>, <code>lsp</code>,
+  <code>version</code>, and <code>help</code>. <code>bridge</code> is an internal
+  command used by generated polyglot host code.
+</p>
+
+<h2 id="usage">Usage</h2>
+
+<pre class="output"><code>turch &lt;command&gt; [arguments]
+
+Commands:
+  run [--vm] &lt;file&gt;    Execute a source file
+  check &lt;file&gt;         Validate without executing
+  build &lt;file&gt;         Emit a .tbc bytecode listing
+  test &lt;file&gt;          Run test_* functions returning Bool
+  fmt &lt;file&gt;           Format a source file in place
+  polyglot &lt;cmd&gt;       Embedded TURCH in host files
+  clean [dir]          Remove generated artifacts
+  doc &lt;file&gt;           Print Markdown API documentation
+  debug &lt;file&gt;         Interactive debugger (--break &lt;line&gt;)
+  native &lt;file&gt;        Build a native executable (experimental, gcc)
+  backends             Print the backend capability matrix
+  deps [--check] [dir] Resolve local dependencies / verify the lock
+  add &lt;name&gt; &lt;path&gt; [constraint] Add a dependency and refresh the lock
+  remove &lt;name&gt;   Remove a dependency and refresh the lock
+  repl                 Interactive session
+  lint &lt;file&gt;          Print lint warnings
+  lsp                  Language server over stdin/stdout
+  version              Print the compiler version
+  help                 Show this help
+
+Options:
+  -h, --help      Show help
+  -V, --version   Print the compiler version</code></pre>
+
+<p>
+  Running <code>turch</code> with no arguments prints the built-in help text and
+  exits successfully. The binary name is <code>turch</code>; on Windows the built
+  executable is <code>turch.exe</code>.
+</p>
+
+<h2 id="run">turch run</h2>
+
+<pre class="output"><code>turch run examples/hello.turch</code></pre>
+
+<p>
+  Reads the file as UTF-8, runs the complete frontend, and executes the program
+  if checking succeeds. Program output is written to standard output. Compiler
+  and runtime diagnostics are written to standard error.
+</p>
+
+<h2 id="tools">Additional commands</h2>
+
+<ul>
+  <li><code>turch run --vm &lt;file&gt;</code> uses the experimental bytecode VM. It supports the scalar core of the language. Imports, qualified calls, function values, composite values, and nested-scope shadowing report <code>E0400</code> at compile time; internal VM failures report <code>E0401</code>. <code>--vm</code> has no effect on <code>check</code>.</li>
+  <li><code>turch build &lt;file&gt;</code> checks the file and writes a readable <code>.tbc</code> bytecode listing next to the source. Programs using unsupported VM features fail with <code>E0400</code>.</li>
+  <li><code>turch test &lt;file&gt;</code> calls every <code>test_*</code> function returning <code>Bool</code>, reports PASS/FAIL, prints a <code>N passed, M failed</code> summary, and exits with code 1 if any test failed. Modules are resolved relative to the source file. Tests run in one shared session, so a runtime error in one test stops the rest.</li>
+  <li><code>turch fmt &lt;file&gt;</code> rewrites the file in place using the compiler's AST printer: normalized spacing, four-space indentation, expanded block layout, preserved comments, and LF line endings. It needs a program that passes the checker.</li>
+  <li><code>turch lint &lt;file&gt;</code> runs the checker and prints warnings (currently unreachable statements, <code>W0001</code>). Warnings do not change the exit code.</li>
+  <li><code>turch repl</code> starts an interactive session. Variables and functions persist, multi-line constructs are collected until they parse, a single expression echoes its value, and <code>:help</code>, <code>:env</code>, <code>:reset</code>, and <code>:quit</code> are available. Imports are not supported inside the session and snippets are not statically checked.</li>
+  <li><code>turch lsp</code> speaks a minimal Language Server Protocol subset over stdin/stdout: initialize, full document sync, diagnostics, hover, definition, document symbols, keyword/identifier completion (triggered by <code>.</code>), shutdown, exit. Formatting and rename are not implemented, and imports are resolved from the server's working directory.</li>
+  <li><code>turch doc &lt;file&gt;</code> prints a Markdown API summary (functions, structures with fields, enums, traits, aliases) for a checked file. <code>///</code> doc comments are included.</li>
+  <li><code>turch debug &lt;file&gt; [--break &lt;line&gt;]</code> runs a program under an interactive debugger. With no terminal input it cannot be scripted beyond the breakpoints.</li>
+  <li><code>turch native &lt;file&gt; [-o &lt;exe&gt;]</code> builds a native executable through IR, C, and <code>gcc</code> (experimental, scalar subset).</li>
+  <li><code>turch backends</code> prints the capability matrix for the interpreter, VM, IR, C, WASM, and polyglot backends.</li>
+  <li><code>turch clean [dir]</code> removes generated artifacts (<code>.tbc</code>, <code>.polyglot.mjs</code>, <code>.polyglot.mjs.map</code>, <code>.polyglot.bridge.mjs</code>, <code>.polyglot.mts</code>, <code>.polyglot.mts.map</code>, <code>.polyglot.py</code>) recursively. Source files are never touched. Generated native executables and C files are not removed.</li>
+  <li><code>turch deps [--check] [dir]</code> resolves local path dependencies from <code>turch.pkg</code> and writes <code>turch.lock</code>; <code>--check</code> verifies the recorded hashes. There is no registry or download step.</li>
+  <li><code>turch polyglot &lt;cmd&gt;</code> works with TURCH blocks embedded in host-language files; see below.</li>
+</ul>
+
+<h2 id="polyglot">turch polyglot</h2>
+
+<pre class="output"><code>turch polyglot scan &lt;file&gt; [--lang &lt;name&gt;]
+turch polyglot check &lt;file&gt; [--lang &lt;name&gt;] [--mixed]
+turch polyglot extract &lt;file&gt; [--lang &lt;name&gt;] [--map]
+turch polyglot build &lt;file.js&gt;
+turch polyglot run &lt;file.js&gt;
+turch polyglot languages</code></pre>
+
+<p>
+  A host file embeds TURCH between marker comments. The comment wrapper follows
+  the host language: <code>// @turch</code> for JavaScript, Rust, C, and C++;
+  <code># @turch</code> for Python and shell; <code>&lt;!-- @turch --&gt;</code>
+  for HTML and Markdown.
+</p>
+
+<pre class="output"><code>// @turch
+let x = 41
+// @endturch
+console.log(x);</code></pre>
+
+<ul>
+  <li><code>scan</code> lists the blocks and any <code>@import</code>/<code>@export</code> bridge declarations; <code>--mixed</code> also lists each segment as TURCH or HOST.</li>
+  <li><code>check</code> extracts the blocks, type-checks them as one TURCH program, and maps every error back to the host line and column. With <code>--mixed</code>, host segments are excluded and only TURCH segments are checked.</li>
+  <li><code>extract</code> prints the extracted TURCH source; <code>--map</code> prints the generated-to-host source map instead.</li>
+  <li><code>build</code> generates <code>&lt;file&gt;.polyglot.mjs</code> and a source map from a JavaScript host file.</li>
+  <li><code>run</code> builds the module and executes it with Node.js. TURCH and JavaScript share values, and TURCH functions are callable from JavaScript.</li>
+  <li><code>languages</code> lists the 16 language presets. <code>--lang</code> overrides extension-based detection.</li>
+</ul>
+
+<p>
+  Scanning is not host integration. JavaScript, TypeScript, and Python have
+  working adapters; Rust, C, and the other host languages are scanning presets
+  only. Values cross the JavaScript/Python bridge as JSON copies (no shared
+  object identity by default), host functions can be passed into TURCH as
+  callbacks in the supported adapters, and TURCH execution is synchronous. The
+  status matrix is in <code>POLYGLOT_COMPATIBILITY.md</code>.
+</p>
+
+<p>
+  All file-based commands resolve <code>import</code> names relative to the
+  source file, not the current working directory. The standard <code>run</code>
+  command accepts one source path plus optional program arguments, which are
+  exposed through <code>system.args()</code>. The extension is not checked. If
+  the file cannot be read, the command fails with exit code <code>2</code> and
+  does not run anything.
+</p>
+
+<p>Successful example:</p>
+
+<pre class="output"><code>$ turch run examples/hello.turch
+Hello, TURCH!
+$ echo $?
+0</code></pre>
+
+<p>Runtime error example:</p>
+
+<pre class="output"><code>$ turch run divide.turch
+error[E0301]: Division by zero
+  --> divide.turch:1:7
+  |
+1 | print(10 / 0)
+  |       ^^^^^^
+   |
+   = help: Check the divisor before dividing.
+$ echo $?
+1</code></pre>
+
+<h2 id="check">turch check</h2>
+
+<pre class="output"><code>turch check examples/functions.turch</code></pre>
+
+<p>
+  Runs the lexer, parser, and semantic checker, but never executes top-level
+  statements or functions. Output is deliberately binary: a single success line
+  on standard output, or diagnostics on standard error.
+</p>
+
+<pre class="output"><code>$ turch check examples/functions.turch
+Checked examples/functions.turch: no issues found.
+$ echo $?
+0</code></pre>
+
+<p>
+  This command is suitable for editor integration and CI because it has no
+  program side effects. It does not print warnings, produce JSON, or check files
+  outside the given program.
+</p>
+
+<h2 id="version">turch version</h2>
+
+<pre class="output"><code>$ turch version
+turch 0.2.0-beta
+
+$ turch --version
+turch 0.2.0-beta
+
+$ turch -V
+turch 0.2.0-beta</code></pre>
+
+<p>
+  The version line uses the package version exactly. It does not print a commit
+  hash, build date, target triple, or license notice.
+</p>
+
+<h2 id="help">turch help</h2>
+
+<pre class="output"><code>turch help
+turch --help
+turch -h</code></pre>
+
+<p>
+  All three forms print the same help text and exit with code <code>0</code>.
+  Passing an extra argument to <code>help</code> or <code>version</code> is a
+  usage error.
+</p>
+
+<h2 id="exit-codes">Exit codes</h2>
+
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td><code>0</code></td><td>Success</td><td>Program completed; check passed; version/help printed.</td></tr>
+    <tr><td><code>1</code></td><td>Program failure</td><td>Lexical, syntax, type, or runtime error; failed output write.</td></tr>
+    <tr><td><code>2</code></td><td>CLI or I/O failure</td><td>Unknown command, missing argument, extra argument, missing/unreadable/non-UTF-8 file.</td></tr>
+  </tbody>
+</table>
+
+<p>
+  The distinction matters for automation: exit code <code>1</code> means the
+  source was found and read, but the program is invalid or failed. Exit code
+  <code>2</code> means the command itself could not be carried out.
+</p>
+
+<h2 id="streams">Output streams</h2>
+
+<table>
+  <thead><tr><th>Stream</th><th>Content</th></tr></thead>
+  <tbody>
+    <tr><td>stdout</td><td>Program <code>print</code> output; <code>check</code> success line; version and help text.</td></tr>
+    <tr><td>stderr</td><td>All compiler and runtime diagnostics; usage errors; file read errors.</td></tr>
+  </tbody>
+</table>
+
+<p>
+  When a runtime error occurs, output already written to stdout is preserved.
+  The error is appended to stderr and the process exits with <code>1</code>.
+</p>
+
+<h2 id="edge-cases">Edge cases and exact behavior</h2>
+
+<table>
+  <thead><tr><th>Invocation</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>turch</code></td><td>Help, exit 0</td></tr>
+    <tr><td><code>turch run</code></td><td>Usage error, exit 2</td></tr>
+    <tr><td><code>turch run a.turch b.turch</code></td><td>Usage error, exit 2</td></tr>
+    <tr><td><code>turch run missing.turch</code></td><td>Read error, exit 2</td></tr>
+    <tr><td><code>turch check missing.turch</code></td><td>Read error, exit 2</td></tr>
+    <tr><td><code>turch version extra</code></td><td>Usage error, exit 2</td></tr>
+    <tr><td><code>turch compile file.turch</code></td><td>Unknown command, exit 2</td></tr>
+    <tr><td><code>turch run empty.turch</code></td><td>Success with no output, exit 0</td></tr>
+    <tr><td><code>turch run invalid-utf8.turch</code></td><td>Read error, exit 2</td></tr>
+  </tbody>
+</table>
+
+<h2 id="not-implemented">Commands that do not exist</h2>
+
+<p>
+  The following are not implemented and produce an unknown-command error:
+  <code>new</code>, <code>init</code>, <code>update</code>, <code>install</code>,
+  and <code>publish</code>. There is no project scaffolder, no registry client,
+  and no installer. Package resolution is limited to local path dependencies
+  (<code>turch deps</code>, <code>turch add</code>, <code>turch remove</code>).
+</p>
+
+<p class="note">
+  <span class="note-title">Internal commands</span>
+  <code>turch bridge</code> is not a user command; generated polyglot host code
+  starts it to keep a TURCH session alive across callbacks.
+</p>

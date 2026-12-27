@@ -1,0 +1,20 @@
+import collections
+
+fn head[T](items: [T]) -> T {
+    return items[0]
+}
+
+fn total(items: [Int]) -> Int {
+    let sum = 0
+    for item in items {
+        sum = sum + item
+    }
+    return sum
+}
+
+print(head(["a", "b"]))
+print(total([1, 2, 3, 4]))
+print(collections.reverse([1, 2, 3]))
+// expect: a
+// expect: 10
+// expect: [3, 2, 1]

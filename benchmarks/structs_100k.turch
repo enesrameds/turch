@@ -1,0 +1,11 @@
+// Structure construction and field access.
+struct Point {
+    x: Int,
+    y: Int,
+}
+let total = 0
+for i in 0..100000 {
+    let point = Point { x: i, y: i % 7 }
+    total = total + point.x + point.y
+}
+print(total)

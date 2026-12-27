@@ -1,0 +1,21 @@
+// A reusable geometry module. Modules are plain .turch files next to the
+// importing file and expose their top-level functions.
+import math
+struct Point {
+    x: Int,
+    y: Int,
+}
+fn point(x: Int, y: Int) -> Point {
+    return Point { x: x, y: y }
+}
+fn distance_squared(a: Point, b: Point) -> Int {
+    let dx = a.x - b.x
+    let dy = a.y - b.y
+    return dx * dx + dy * dy
+}
+fn manhattan(a: Point, b: Point) -> Int {
+    return math.abs(a.x - b.x) + math.abs(a.y - b.y)
+}
+fn distance_squared_xy(ax: Int, ay: Int, bx: Int, by: Int) -> Int {
+    return distance_squared(point(ax, ay), point(bx, by))
+}

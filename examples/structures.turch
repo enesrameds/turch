@@ -1,0 +1,16 @@
+// Structures, nested structures, and field mutation in TURCH.
+struct Point {
+    x: Int,
+    y: Int,
+}
+struct Shape {
+    name: String,
+    origin: Point,
+}
+let shape = Shape { name: "Square", origin: Point { x: 2, y: 3 } }
+print(shape.name)
+print(shape.origin.x)
+print(shape.origin.y)
+shape.origin = Point { x: 10, y: 20 }
+print(shape.origin.x)
+print(shape.origin.y)

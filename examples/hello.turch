@@ -1,0 +1,2 @@
+// The smallest useful TURCH program.
+print("Hello, TURCH!")

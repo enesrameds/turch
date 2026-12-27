@@ -1,0 +1,213 @@
+<p class="note">
+  <span class="note-title">Status: implemented</span>
+  The 0.2.0-beta source tree (prepared, not published) is distributed as source code. There are no prebuilt
+  binaries, installers, package-manager packages, or editor extensions.
+  Everything on this page has been executed against the current tree.
+</p>
+
+<h2 id="what-is-turch">What is TURCH?</h2>
+
+<p>
+  TURCH is a statically typed, general-purpose programming language under
+  active development. The current tree (0.2.0-beta, prepared; last published release 0.1.0-beta) is a compiler frontend and a
+  tree-walking interpreter written in Rust. It is intended to establish a
+  small, coherent language core before execution backends, standard-library
+  growth, and tooling are added.
+</p>
+
+<p>
+  The beta is not a production language. It compiles and runs a main file plus
+  flat local modules. There is no registry or package downloader; a local
+  path-dependency prototype exists (<code>turch deps</code>). The standard
+  library includes <code>math</code>, <code>string</code>, <code>collections</code>,
+  <code>io</code>, <code>time</code>, <code>system</code>, <code>path</code>,
+  <code>testing</code>, <code>json</code>, <code>error</code>, and <code>net</code>
+  (URL helpers only), in addition to the built-in <code>print</code> function.
+</p>
+
+<h2 id="prerequisites">Prerequisites</h2>
+
+<ul>
+  <li>A Rust toolchain with <strong>Rust 1.75 or newer</strong>. The project is tested with the current stable toolchain.</li>
+  <li>No C compiler, LLVM installation, Node.js, database, or network access is required to build or run TURCH.</li>
+  <li>Node.js is only needed if you want to regenerate the documentation site. The published site is a single prebuilt HTML file.</li>
+</ul>
+
+<p>Verify your toolchain:</p>
+
+<pre class="output"><code>$ rustc --version
+$ cargo --version</code></pre>
+
+<h2 id="build">Build from source</h2>
+
+<p>
+  From the root of the TURCH repository, build the optimized compiler binary:
+</p>
+
+<pre class="output"><code>cargo build --release</code></pre>
+
+<p>
+  The binary is written to <code>target/release/turch</code> on most systems,
+  and <code>target\release\turch.exe</code> on Windows. The project has no
+  external Rust dependencies, so an initial build works offline once the Rust
+  toolchain is installed.
+</p>
+
+<p>Confirm the build:</p>
+
+<pre class="output"><code>$ ./target/release/turch version
+turch 0.2.0-beta</code></pre>
+
+<p class="note">
+  On Windows PowerShell, invoke <code>.\target\release\turch.exe</code>. The
+  examples below show the standard path; substitute the Windows executable name
+  where needed.
+</p>
+
+<h3 id="optional-path">Optional: install the binary</h3>
+
+<p>
+  Cargo can build and install the <code>turch</code> binary into your Cargo bin
+  directory (usually <code>~/.cargo/bin</code>, already on your
+  <code>PATH</code>):
+</p>
+
+<pre class="output"><code>cargo install --path .</code></pre>
+
+<p>
+  Alternatively, copy the release binary into any directory on your
+  <code>PATH</code>. TURCH does not include an installer or a
+  <code>turch install</code> command, so both routes are manual.
+</p>
+
+<pre class="output"><code># Example
+cp target/release/turch ~/.local/bin/turch</code></pre>
+
+<h2 id="first-program">Your first program</h2>
+
+<p>
+  Create a file named <code>hello.turch</code>. The <code>.turch</code>
+  extension is conventional; the CLI reads any file path.
+</p>
+
+{{example:hello}}
+
+<p>Run it:</p>
+
+<pre class="output"><code>$ turch run hello.turch
+Hello, TURCH!</code></pre>
+
+<p>
+  The complete file is compiled before any code runs. The pipeline is lexer,
+  parser, static type checker, then interpreter. If the frontend reports an
+  error, no part of the program executes.
+</p>
+
+<h2 id="check">Check without executing</h2>
+
+<p>
+  <code>turch check</code> runs the same lexer, parser, and type checker but
+  stops before execution. It prints one confirmation line on success.
+</p>
+
+<pre class="output"><code>$ turch check hello.turch
+Checked hello.turch: no issues found.</code></pre>
+
+<p>
+  This is useful in editors and CI. It checks the whole program, including
+  every module imported by the file, resolving imports relative to the source
+  file rather than the current directory.
+</p>
+
+<h2 id="errors">Reading an error</h2>
+
+<p>
+  TURCH diagnostics include a stable code, a source location, the relevant
+  line, a caret range, and a suggestion when one is known. For example, this
+  file uses an undeclared variable:
+</p>
+
+<pre class="output"><code>fn greet(name: String) -> String {
+    return "Hello, " + name
+}
+
+print(username)</code></pre>
+
+<p>Running it produces:</p>
+
+<pre class="output"><code>error[E0201]: Undefined variable `username`
+  --> hello.turch:5:7
+  |
+5 | print(username)
+  |       ^^^^^^^^
+   |
+   = help: Declare the variable with `let` before using it.</code></pre>
+
+<p>
+  The exit code is <code>1</code>. Line and column numbers refer to the real
+  source file; the caret width is derived from the token span. See the
+  <a href="language-reference.html#diagnostics">diagnostic reference</a> for the
+  complete code list.
+</p>
+
+<h2 id="running-files">Running source files</h2>
+
+<pre class="output"><code>turch run path/to/program.turch
+turch check path/to/program.turch
+turch version
+turch help</code></pre>
+
+<p>
+  Exactly one file may be passed to <code>run</code> or <code>check</code>.
+  Passing extra arguments is a usage error. A missing or unreadable file exits
+  with code <code>2</code>.
+</p>
+
+<h2 id="workflow">Everyday workflow</h2>
+
+<p>These commands exist in the current CLI and were exercised for this page:</p>
+
+<pre class="output"><code>turch run program.turch      # execute
+turch check program.turch    # type-check without running
+turch fmt program.turch      # format in place
+turch lint program.turch     # static warnings
+turch test program.turch     # run test_*() -> Bool functions
+turch doc program.turch      # Markdown API summary
+turch repl                   # interactive session
+turch lsp                    # language server on stdin/stdout</code></pre>
+
+<ul>
+  <li><code>turch repl</code> keeps variables and functions between lines, collects multi-line constructs, echoes a single expression, and supports <code>:help</code>, <code>:env</code>, <code>:reset</code>, and <code>:quit</code>. It does not accept <code>import</code> and does not type-check snippets.</li>
+  <li><code>turch test</code> prints PASS/FAIL per test plus a summary and exits 1 if a test failed. Tests share one session, so an error stops the remaining tests.</li>
+  <li><code>turch lint</code> currently reports unreachable statements (<code>W0001</code>); warnings do not fail the run.</li>
+  <li><code>turch lsp</code> is a minimal server (diagnostics, hover, definition). There is no editor extension yet; configure your editor to launch it.</li>
+  <li><code>turch fmt</code> rewrites the file through the AST printer (spacing, indentation, block layout, comments preserved, LF line endings); it needs a program that passes the checker.</li>
+</ul>
+
+<h2 id="limits">What the beta does not do</h2>
+
+<ul>
+  <li>No standard input API. Programs cannot read from the terminal.</li>
+  <li>Program arguments after the source file are available through <code>system.args()</code>, but there is no option-parsing library, no standard input API, and no way for a program to set its process exit code.</li>
+  <li>Modules are local files next to the importing source (or standard-library modules); there are no search paths or remote packages.</li>
+  <li>No registry, downloader, or version solver. <code>turch deps</code> resolves local path dependencies and writes a lock file, but a dependency is not importable by name from source yet.</li>
+  <li>No compiler flags for optimization or diagnostics formats. <code>run --vm</code> selects the experimental VM and <code>native -o</code> sets the executable path.</li>
+  <li>No editor extension: the LSP server exists but must be wired into an editor manually.</li>
+  <li>No production native or WebAssembly output. The tree-walking interpreter is the complete reference engine. An experimental bytecode VM runs a scalar subset with <code>turch run --vm</code>, <code>turch native</code> builds a scalar native executable through gcc, and <code>turch build</code> writes a readable <code>.tbc</code> listing.</li>
+  <li>No sandbox, capability system, or resource limits. A program runs with your permissions, can read and write any file you can through <code>io</code>, and can use unlimited CPU and memory. Do not run untrusted <code>.turch</code> files.</li>
+  <li>No garbage collector; structures, collections, and closures are reference-counted, so reference cycles leak.</li>
+</ul>
+
+<p>
+  These are explicit boundaries of the current tree, not hidden behavior. The
+  <a href="roadmap.html">roadmap</a> records them as planned or research work.
+</p>
+
+<h2 id="next-steps">Next steps</h2>
+
+<ul>
+  <li><a href="language-tour.html">Language Tour</a> - learn the implemented language.</li>
+  <li><a href="examples.html">Examples</a> - run complete programs.</li>
+  <li><a href="cli.html">CLI Reference</a> - exact commands and exit codes.</li>
+  <li>Longer offline guides ship in the repository under <code>docs/guides/</code>: project structure, your first project, REPL, testing, formatting and linting, modules, standard library, troubleshooting, tooling, and migration notes.</li>
+</ul>

@@ -1,0 +1,24 @@
+enum Color {
+    Red,
+    Green,
+    Blue,
+}
+
+struct Palette {
+    name: String,
+    colors: [Color],
+}
+
+fn first(palette: Palette) -> Color {
+    return palette.colors[0]
+}
+
+let palette = Palette { name: "basic", colors: [Color.Green, Color.Blue] }
+print(palette.name)
+match first(palette) {
+    Red => print("red"),
+    Green => print("green"),
+    Blue => print("blue"),
+}
+// expect: basic
+// expect: green

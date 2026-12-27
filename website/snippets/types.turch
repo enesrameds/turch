@@ -1,0 +1,11 @@
+// Every built-in type in TURCH 0.1.0-beta.
+let age: Int = 17
+let ratio: Float = 0.75
+let name: String = "TURCH"
+let ready: Bool = true
+
+print(age)
+print(ratio)
+print(name)
+print(ready)
+print(1.0)

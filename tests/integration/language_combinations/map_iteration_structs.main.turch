@@ -1,0 +1,12 @@
+struct Player {
+    score: Int,
+}
+
+let players = Map["ada": Player { score: 10 }, "can": Player { score: 20 }]
+let total = 0
+for name in players {
+    let player = players[name]
+    total = total + player.score
+}
+print(total)
+// expect: 30

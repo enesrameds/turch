@@ -1,0 +1,43 @@
+// Run with: turch test src/expense_test.turch
+import expense
+import money
+import testing
+fn test_parse_valid() -> Bool {
+    let result = expense.parse_expense("{\"category\":\"food\",\"amount\":1250}")
+    return match result {
+        Ok(entry) => entry.category == "food" && entry.amount == 1250,
+        Err(_) => false,
+    }
+}
+fn test_parse_missing_field() -> Bool {
+    let result = expense.parse_expense("{\"category\":\"food\"}")
+    return match result {
+        Ok(_) => false,
+        Err(_) => true,
+    }
+}
+fn test_parse_bad_amount() -> Bool {
+    let result = expense.parse_expense("{\"category\":\"food\",\"amount\":\"lots\"}")
+    return match result {
+        Ok(_) => false,
+        Err(_) => true,
+    }
+}
+fn test_total() -> Bool {
+    let first = expense.parse_expense("{\"category\":\"a\",\"amount\":100}")
+    let second = expense.parse_expense("{\"category\":\"b\",\"amount\":250}")
+    return match first {
+        Ok(a) => match second {
+            Ok(b) => expense.total([a, b]) == 350,
+            Err(_) => false,
+        },
+        Err(_) => false,
+    }
+}
+fn test_money_format() -> Bool {
+    testing.assert_eq_str(money.format(1250), "12.50")
+    testing.assert_eq_str(money.format(7), "0.07")
+    testing.assert_eq_str(money.format(-5), "-0.05")
+    testing.assert_eq(money.percent(1, 4), 25)
+    return true
+}

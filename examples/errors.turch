@@ -1,0 +1,23 @@
+// Result values, `?` propagation, matching, and error context.
+import string
+import error
+fn parse_positive(text: String) -> Result[Int, String] {
+    let value = string.parse_int(text)?
+    if value <= 0 {
+        return Err("not a positive number")
+    }
+    return Ok(value)
+}
+fn describe(text: String) -> String {
+    return match parse_positive(text) {
+        Ok(value) => "ok: " + value as String,
+        Err(reason) => "error: " + reason,
+    }
+}
+print(describe("12"))
+print(describe("-3"))
+print(describe("abc"))
+let context = error.context("Could not read config", "file missing")
+print(error.message(context))
+print(error.cause(context))
+print(error.render(context))

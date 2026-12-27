@@ -1,0 +1,17 @@
+// JSON processing: inspect, extract, and pretty-print JSON text.
+import json
+import collections
+fn main() -> Result[Int, String] {
+    let text = "{\"project\": \"turch\", \"stars\": 5}"
+    let keys = json.keys(text)?
+    print("keys: " + collections.join(keys, ", "))
+    let stars = json.parse_int(json.get(text, "stars")?)?
+    print("stars: " + stars as String)
+    let name = json.parse_string(json.get(text, "project")?)?
+    print("project: " + name)
+    let count = json.array_length("[1, 2, 3]")?
+    print("array length: " + count as String)
+    print(json.stringify_pretty(Map["project": "turch", "license": "MIT"]))
+    return Ok(0)
+}
+print(main())

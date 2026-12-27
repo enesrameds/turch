@@ -1,0 +1,20 @@
+import math
+import string
+
+fn digits(n: Int) -> Int {
+    if n < 10 { return 1 }
+    return 1 + digits(n / 10)
+}
+
+fn power(base: Int, exponent: Int) -> Int {
+    return math.pow(base, exponent)
+}
+
+print(digits(12345))
+print(power(2, 10))
+print(string.upper(string.trim("  turch  ")))
+print(math.max(digits(999), power(2, 3)))
+// expect: 5
+// expect: 1024
+// expect: TURCH
+// expect: 8

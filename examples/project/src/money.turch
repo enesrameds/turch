@@ -1,0 +1,22 @@
+// Money formatting helpers. Amounts are integer cents.
+fn format(cents: Int) -> String {
+    let sign = ""
+    let value = cents
+    if cents < 0 {
+        sign = "-"
+        value = 0 - cents
+    }
+    let units = value / 100
+    let fraction = value % 100
+    let padded = fraction as String
+    if fraction < 10 {
+        padded = "0" + fraction as String
+    }
+    return sign + units as String + "." + padded
+}
+fn percent(part: Int, whole: Int) -> Int {
+    if whole == 0 {
+        return 0
+    }
+    return part * 100 / whole
+}

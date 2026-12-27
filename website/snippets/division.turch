@@ -1,0 +1,10 @@
+fn safe_divide(a: Int, b: Int) -> Int {
+    if b == 0 {
+        print("Cannot divide by zero")
+        return 0
+    }
+    return a / b
+}
+
+print(safe_divide(10, 2))
+print(safe_divide(1, 0))

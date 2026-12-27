@@ -1,0 +1,14 @@
+import status
+
+fn clamp[T](min: T, max: T, value: T) -> T {
+    if value < min { return min }
+    if value > max { return max }
+    return value
+}
+
+fn describe(code: Int) -> String {
+    return match status.from_code(code) {
+        Ok(s) => status.label(s),
+        Err(message) => message,
+    }
+}

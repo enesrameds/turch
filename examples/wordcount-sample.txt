@@ -1,0 +1,4 @@
+TURCH is a statically typed language.
+It has a small standard library.
+
+Modules live next to the importing file.

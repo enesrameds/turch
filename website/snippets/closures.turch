@@ -1,0 +1,19 @@
+// Closures capture their defining environment.
+fn multiplier(x: Int) -> fn(Int) -> Int {
+    return fn(y: Int) -> Int {
+        return x * y
+    }
+}
+
+fn apply(f: fn(Int) -> Int, value: Int) -> Int {
+    return f(value)
+}
+
+let double = multiplier(2)
+print(double(5))
+print(apply(double, 6))
+
+let add = fn(a: Int, b: Int) -> Int {
+    return a + b
+}
+print(add(3, 4))

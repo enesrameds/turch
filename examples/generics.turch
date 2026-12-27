@@ -1,0 +1,35 @@
+// Generics, trait bounds, and static dispatch.
+struct Box[T] {
+    value: T,
+}
+struct Label {
+    text: String,
+}
+struct Count {
+    n: Int,
+}
+trait Show {
+    fn show(self) -> String
+}
+impl Show for Label {
+    fn show(self) -> String {
+        return "label(" + self.text + ")"
+    }
+}
+impl Show for Count {
+    fn show(self) -> String {
+        return "count(" + self.n as String + ")"
+    }
+}
+fn render[T: Show](value: T) -> String {
+    return value.show()
+}
+fn unwrap[T](box: Box[T]) -> T {
+    return box.value
+}
+let numbers = Box { value: 41 }
+print(unwrap(numbers) + 1)
+let labels = Box { value: Label { text: "hi" } }
+print(unwrap(labels).show())
+print(render(Label { text: "a" }))
+print(render(Count { n: 3 }))

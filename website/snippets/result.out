@@ -1,0 +1,4 @@
+Ok(5)
+Err("Division by zero")
+Ok(4)
+Err("Division by zero")

@@ -1,0 +1,23 @@
+// Conditions, comparisons, and logical operators.
+let age = 17
+if age >= 18 {
+    print("Adult")
+} else {
+    print("Minor")
+}
+let has_ticket = true
+let has_id = false
+if has_ticket && (has_id || age >= 18) {
+    print("Entry allowed")
+} else {
+    print("Entry denied")
+}
+if age < 13 {
+    print("Child")
+} else {
+    if age < 20 {
+        print("Teenager")
+    } else {
+        print("Adult")
+    }
+}

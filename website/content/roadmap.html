@@ -1,0 +1,184 @@
+<p class="note">
+  <span class="note-title">How to read this page</span>
+  <span class="status implemented">Implemented</span> means the feature exists
+  in the current source tree and is covered by tests. The last published
+  release is 0.1.0-beta (2026-11-30); the current tree is 0.2.0-beta
+  (prepared, not published) and most of the list below was implemented after
+  0.1.0-beta.
+  <span class="status planned">Planned</span>
+  means design or implementation work is expected but nothing works today.
+  <span class="status research">Research</span> means the direction is not
+  committed. Experimental features are labeled explicitly.
+</p>
+
+<h2 id="implemented">Implemented in the current source tree</h2>
+
+<ul>
+  <li>UTF-8 source files, line comments, nested block comments.</li>
+  <li>Integer, float, string, and boolean literals; five string escapes.</li>
+  <li>Hand-written lexer with byte-accurate source spans.</li>
+  <li>Recursive-descent parser and structured AST.</li>
+  <li><code>let</code> declarations with optional annotations and local type inference.</li>
+  <li>Variable reassignment with fixed binding types.</li>
+  <li>Block scope and shadowing; duplicate-name detection per scope.</li>
+  <li>Built-in <code>print</code> with exactly one argument.</li>
+  <li><code>if</code>/<code>else if</code>/<code>else</code> with required braces and boolean conditions.</li>
+  <li>Exclusive integer <code>for</code> ranges, <code>while</code>, <code>break</code>, and <code>continue</code>.</li>
+  <li>Top-level functions with typed parameters and return types; bounded recursion (32 calls).</li>
+  <li>Structures with named fields, nesting, construction, field access, and field assignment.</li>
+  <li>Arrays, fixed tuples, typed maps, indexing, and element assignment.</li>
+  <li>Static checking for names, types, arity, operators, conditions, loop bounds, return paths, fields, and collection element types.</li>
+  <li>Tree-walking interpreter with block and call environments.</li>
+  <li>Checked integer arithmetic and explicit division-by-zero errors.</li>
+  <li>Short-circuit boolean evaluation and string concatenation.</li>
+  <li>Stable diagnostic codes, source snippets, caret ranges, and help lines.</li>
+  <li>CLI commands <code>run</code>, <code>check</code>, <code>build</code>, <code>test</code>, <code>fmt</code>, <code>version</code>, and <code>help</code>.</li>
+  <li>Automated lexer, parser, checker, interpreter, CLI, snippet, and example tests.</li>
+  <li>Single-file offline documentation site.</li>
+</ul>
+
+<h2 id="not-implemented">Partial and research areas</h2>
+
+<table>
+  <thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Collection iteration and growth</td><td><span class="status experimental">Experimental</span></td><td><code>for</code> over arrays works; arrays and tuples are fixed-size; maps support keyed insertion only.</td></tr>
+    <tr><td>Networking, random numbers, numeric parsing helpers</td><td><span class="status planned">Planned</span></td><td>URL parsing/formatting helpers exist in <code>net</code>; sockets, random numbers, and general numeric parsing do not.</td></tr>
+    <tr><td>Bytecode VM</td><td><span class="status experimental">Experimental</span></td><td>Scalar core only; tree-walker remains the reference.</td></tr>
+    <tr><td>Native code generation</td><td><span class="status experimental">Experimental</span></td><td><code>turch native</code> emits C and calls gcc for a scalar subset; no LLVM or Cranelift dependency.</td></tr>
+    <tr><td>WebAssembly target</td><td><span class="status experimental">Experimental</span></td><td>A validated prototype exists; it is not a production target.</td></tr>
+    <tr><td>Automatic memory management</td><td><span class="status research">Research</span></td><td>Rust ownership only; no TURCH GC.</td></tr>
+    <tr><td>Package manager, LSP</td><td><span class="status experimental">Experimental</span></td><td><code>turch deps</code>, <code>add</code>, and <code>remove</code> manage local path dependencies (with version constraints and workspace members) and write a lock file; dependencies are importable by name. <code>turch lsp</code> is a minimal language server; <code>turch repl</code> exists. There is no registry, uploader, or editor extension.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="milestones">Milestones</h2>
+
+<h3 id="m010">0.1.0-beta - released 2026-11-30</h3>
+
+<p>
+  Establish a coherent, tested core: frontend, static checking, interpreter,
+  diagnostics, CLI, examples, tests, and honest documentation.
+</p>
+
+<h3 id="munreleased">Unreleased - current development snapshot</h3>
+
+<p>
+  Work after 0.1.0-beta: structures and collections, enums and match, Result
+  and <code>?</code>, closures, modules, the standard library, the experimental
+  bytecode VM, the formatter and test runner, the polyglot subsystem, and the
+  engineering audits. The version is prepared as 0.2.0-beta in
+  <code>Cargo.toml</code>, but no 0.2 release has been published or dated.
+</p>
+
+<h3 id="m020">0.2.0-beta - prepared next release (not published)</h3>
+
+<p>
+  Collection growth operations, a full formatter, and packaging/distribution
+  work. Collection iteration, string methods, parser recovery, error values,
+  closures, modules, generics and traits, and an expanded standard library
+  already exist in the current tree. 0.2.0-beta is prepared in the tree
+  (<code>Cargo.toml</code>/<code>LANGUAGE_VERSION</code>) but not published or dated.
+</p>
+
+<h3 id="m030">0.3 — execution architecture</h3>
+
+<p>
+  Productionize the execution architecture: move the VM onto the checked IR,
+  add optimization passes, and keep the tree-walker as the semantic reference.
+  Benchmark both against the same workloads. A prototype IR, a stack-based VM,
+  and a native pipeline already exist; the native and WASM targets remain
+  experimental until the object model and type system stabilize.
+</p>
+
+<h3 id="m100">1.0 — research gate</h3>
+
+<p>
+  A 1.0 release would require stable language semantics, a documented memory
+  strategy, a standard library, multi-file projects, tooling, and a
+  compatibility policy. No date is promised.
+</p>
+
+<h2 id="research">Research topics</h2>
+
+<ul>
+  <li><strong>Memory management.</strong> Compare tracing GC, generational GC, region-based management, and reference counting with cycle handling. The current model is Rust ownership inside the interpreter, not a language runtime.</li>
+  <li><strong>Native backend.</strong> The current <code>turch native</code> path goes through the IR and a C emitter with gcc; evaluate Cranelift versus LLVM for a direct backend (compile speed, binary size, platform coverage).</li>
+  <li><strong>WebAssembly.</strong> A validated WASM prototype exists; determine the production path and whether the VM should share the IR rather than duplicating semantics.</li>
+  <li><strong>Concurrency.</strong> No threading or async model is designed. Safety and data-race rules need research before syntax.</li>
+  <li><strong>Ownership or borrowing.</strong> The language currently has no references. Any future reference model must be specified before implementation.</li>
+  <li><strong>Type system growth.</strong> Generic traits, trait objects, associated functions, and a written soundness argument for the implemented generics and trait system.</li>
+</ul>
+
+<h2 id="benchmarks">Benchmarks</h2>
+
+<p>
+  These numbers were measured on the development machine on 2026-11-30. They
+  are a reproducibility baseline, not a marketing claim. TURCH is a
+  tree-walking interpreter; it is not expected to match compiled languages.
+  Newer measurements are kept in <code>TURCH_BENCHMARK_REPORT.md</code> and
+  <code>BENCHMARK_REPORT.md</code>; treat the figures below as the dated
+  baseline.
+</p>
+
+<h3 id="environment">Environment</h3>
+
+<table>
+  <tbody>
+    <tr><th>Operating system</th><td>Windows 11 Home, version 10.0.26300</td></tr>
+    <tr><th>CPU</th><td>13th Gen Intel Core i5-13400F, 10 cores / 16 logical processors</td></tr>
+    <tr><th>Memory</th><td>32 GB</td></tr>
+    <tr><th>Rust</th><td>1.100.0, release profile with LTO, one codegen unit, stripped symbols</td></tr>
+    <tr><th>Method</th><td>Seven end-to-end process runs per case, median reported, output discarded. Timing driver: Python <code>subprocess</code> with <code>perf_counter</code>.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="results">Results</h3>
+
+<table>
+  <thead><tr><th>Workload</th><th>Median wall time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>TURCH <code>version</code></td><td>21.6 ms</td><td>Process startup baseline, includes host process creation.</td></tr>
+    <tr><td>TURCH empty program</td><td>21.6 ms</td><td>Same baseline with a source file read and checked.</td></tr>
+    <tr><td>TURCH <code>loop_1m</code></td><td>219.4 ms</td><td>1,000,000 iterations, sum of <code>n % 97</code>.</td></tr>
+    <tr><td>TURCH <code>calls_100k</code></td><td>136.6 ms</td><td>100,000 calls to a two-parameter function.</td></tr>
+    <tr><td>TURCH VM <code>loop_1m</code></td><td>497.0 ms</td><td>Experimental bytecode VM, same workload.</td></tr>
+    <tr><td>Rust native <code>loop_1m</code></td><td>39.6 ms</td><td>Same source shape compiled with <code>rustc -O</code>; end-to-end.</td></tr>
+    <tr><td>Python <code>loop_1m</code></td><td>102.5 ms</td><td>Same source shape on CPython; end-to-end.</td></tr>
+  </tbody>
+</table>
+
+<p>
+  The comparison rows use different runtimes and include their own startup
+  costs. They are included for context and reproducibility, not to rank
+  languages. Derived interpreter-only time (TURCH loop median minus empty
+  program median) is approximately 198 ms for one million iterations and
+  115 ms for one hundred thousand calls.
+</p>
+
+<h3 id="footprint">Build and footprint measurements</h3>
+
+<table>
+  <tbody>
+    <tr><th>Release binary</th><td>474,112 bytes (463 KiB)</td></tr>
+    <tr><th>Clean release build</th><td>6.26 s after <code>cargo clean</code>, no dependencies</td></tr>
+    <tr><th>Incremental release build</th><td>0.33 s</td></tr>
+    <tr><th>Peak working set, <code>loop_1m</code></th><td>≈9.7 MiB, sampled by polling (approximate)</td></tr>
+    <tr><th>Peak working set, <code>calls_100k</code></th><td>≈9.7 MiB, sampled by polling (approximate)</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Reproduce with the scripts and workloads in <code>benchmarks/</code>. Exact
+  numbers vary with hardware, antivirus scanning, and background load.
+</p>
+
+<h2 id="principles">Roadmap rules</h2>
+
+<ul>
+  <li>A feature moves from planned to implemented only when it has tests and documentation.</li>
+  <li>Documentation never describes a planned feature as available.</li>
+  <li>No performance comparison is published without a reproducible workload and measured numbers.</li>
+  <li>Large dependencies require an explicit justification; the compiler currently has none.</li>
+  <li>Backends are added after semantics stabilize, not as parallel incomplete implementations.</li>
+</ul>

@@ -1,0 +1,17 @@
+// Variables, reassignment, scopes, and basic types.
+let name = "Enes"
+let age: Int = 17
+let height: Float = 1.82
+let learning = true
+print(name)
+print(age)
+print(height)
+print(learning)
+age = age + 1
+print("After one year:")
+print(age)
+if true {
+    let name = "Shadowed"
+    print(name)
+}
+print(name)

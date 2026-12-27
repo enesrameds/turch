@@ -1,0 +1,317 @@
+<p class="note">
+  <span class="note-title">Versioning</span>
+  TURCH uses pre-1.0 version numbers. Language and CLI behavior may change
+  between minor releases. Every release must state its breaking changes and
+  limitations in this file. The version in <code>Cargo.toml</code> is now <code>0.2.0-beta</code> (prepared,
+  not published); the last published release is <code>0.1.0-beta</code>:
+  everything under "Unreleased" is development work, not a release.
+</p>
+
+<h2 id="v010-beta">0.1.0-beta — 2026-11-30</h2>
+
+<p>
+  The first working beta. This release establishes the compiler frontend,
+  static checker, tree-walking interpreter, CLI, test suite, examples, and
+  documentation. It is not production-ready and does not implement the full
+  long-term language design.
+</p>
+
+<h3 id="added">Added</h3>
+
+<h4>Language</h4>
+
+<ul>
+  <li><code>let</code> declarations with optional type annotations and local inference.</li>
+  <li>Types <code>Int</code> (i64), <code>Float</code> (f64), <code>String</code>, <code>Bool</code>, and <code>Void</code>.</li>
+  <li>Reassignment with a fixed binding type.</li>
+  <li>Block scope, shadowing, and duplicate-name detection.</li>
+  <li>Integer, float, string, and boolean literals.</li>
+  <li>String escapes <code>\n</code>, <code>\r</code>, <code>\t</code>, <code>\\</code>, and <code>\"</code>.</li>
+  <li>Line comments and nested block comments.</li>
+  <li>Arithmetic, comparison, equality, logical, and unary operators.</li>
+  <li>Short-circuit <code>&amp;&amp;</code> and <code>||</code>.</li>
+  <li><code>if</code>, <code>else if</code>, and <code>else</code> with mandatory braces.</li>
+  <li>Exclusive integer ranges in <code>for</code>, plus <code>while</code>, <code>break</code>, and <code>continue</code>.</li>
+  <li>Top-level functions with typed parameters and return types.</li>
+  <li>Bounded recursion up to 32 nested calls.</li>
+  <li>Built-in <code>print</code> with one argument.</li>
+  <li>Checked integer arithmetic, division-by-zero errors, and float division-by-zero errors.</li>
+</ul>
+
+<h4>Compiler and runtime</h4>
+
+<ul>
+  <li>Hand-written UTF-8 lexer with byte-offset spans.</li>
+  <li>Recursive-descent parser with explicit precedence levels and structured AST.</li>
+  <li>Two-phase semantic checker: signatures, then bodies and top-level statements.</li>
+  <li>Return-path analysis for non-<code>Void</code> functions.</li>
+  <li>Tree-walking interpreter with block and function environments.</li>
+  <li>Stable diagnostic codes E0001–E0005, E0101–E0105, E0201–E0219, and E0301–E0315.</li>
+  <li>Terminal diagnostics with file name, line, column, source line, caret range, and help.</li>
+  <li>Defensive runtime checks that return diagnostics instead of panicking.</li>
+</ul>
+
+<h4>CLI</h4>
+
+<ul>
+  <li><code>turch run &lt;file&gt;</code> compiles and executes one source file.</li>
+  <li><code>turch check &lt;file&gt;</code> validates without executing.</li>
+  <li><code>turch version</code>, <code>--version</code>, <code>-V</code>.</li>
+  <li><code>turch help</code>, <code>--help</code>, <code>-h</code>.</li>
+  <li>Exit codes 0 (success), 1 (program failure), and 2 (CLI or I/O failure).</li>
+  <li>stdout/stderr separation for program output versus diagnostics.</li>
+</ul>
+
+<h4>Tests and documentation</h4>
+
+<ul>
+  <li>Unit tests for lexer, parser, checker, interpreter, and diagnostics.</li>
+  <li>End-to-end language tests and process-level CLI tests.</li>
+  <li>Executable examples with asserted output.</li>
+  <li>Documentation snippet verification tests.</li>
+  <li>Single-file offline documentation site with search, themes, TOC, copy buttons, and a browser playground.</li>
+  <li>Reproducible benchmark workloads and a measured baseline.</li>
+</ul>
+
+<h3 id="changed">Changed</h3>
+
+<p>
+  No prior public release exists, so there are no compatibility changes to
+  report. The syntax proposals in the project brief were reconciled into the
+  implemented grammar: structures were deferred, semicolons are rejected, and
+  function declarations use an explicit return type after <code>-&gt;</code>.
+</p>
+
+<h3 id="fixed">Fixed</h3>
+
+<p>
+  Initial release; no bug-fix history. During development, the test suite
+  caught and resolved an uninitialized interpreter environment, an off-by-one
+  in lexer span assertions, a PowerShell-specific CLI help assertion, and a
+  recursion limit that exceeded the host test-thread stack.
+</p>
+
+<h3 id="breaking">Breaking changes</h3>
+
+<p>None. This is the first release.</p>
+
+<h3 id="known-issues">Known issues and limitations</h3>
+
+<ul>
+  <li><strong>No standard library beyond <code>print</code>.</strong> No input, file I/O, time, math, or networking.</li>
+  <li><strong>No modules or imports.</strong> One file per program.</li>
+  <li><strong>Functions cannot read top-level variables.</strong> Values must be passed as parameters.</li>
+  <li><strong>No closures or first-class functions.</strong></li>
+  <li><strong>No error values or exceptions.</strong> Runtime failures abort with exit code 1.</li>
+  <li><strong>Bare <code>return</code> is position-sensitive.</strong> It is recognized only before <code>}</code> or end of file; otherwise the following expression becomes the return value.</li>
+  <li><strong>The <code>i64</code> minimum literal cannot be written directly</strong> because the magnitude overflows during tokenization.</li>
+  <li><strong>No numeric conversions.</strong> <code>Int</code> and <code>Float</code> cannot be mixed or converted.</li>
+  <li><strong>Recursion is capped at 32 calls</strong> to protect the host stack. There is no tail-call optimization.</li>
+  <li><strong>Syntax errors are fail-fast.</strong> The parser reports one syntax error per run; semantic checking can report multiple independent errors.</li>
+  <li><strong>No newline sensitivity.</strong> Statements do not require line breaks syntactically, though one statement per line is recommended.</li>
+  <li><strong>No optimization.</strong> Execution is tree-walking interpretation; there is no bytecode or native backend.</li>
+  <li><strong>No TURCH garbage collector.</strong> Memory is Rust ownership inside the interpreter.</li>
+  <li><strong>No REPL, formatter, test runner, language server, or package manager.</strong> The website playground is a separate JavaScript demo, not a REPL in the CLI.</li>
+  <li><strong>No prebuilt binaries or installers.</strong> Build from source with Cargo.</li>
+  <li><strong>Documentation regeneration needs Node.js.</strong> Viewing the committed single-file site does not.</li>
+</ul>
+
+<p class="note">
+  <span class="note-title">Historical</span>
+  This list describes the 0.1.0-beta binary. The Unreleased section below
+  documents later work: flat modules, closures, <code>Result</code>,
+  collections, a standard library, <code>as</code> conversions, and an
+  experimental bytecode VM. Limits that still apply are collected in
+  <code>COMPILER_LIMITATIONS.md</code>.
+</p>
+
+<h3 id="verification">Verification</h3>
+
+<p>
+  The release was verified with:
+</p>
+
+<pre class="output"><code>cargo fmt --check
+cargo check
+cargo test
+cargo build --release</code></pre>
+
+<p>
+  All tests pass. The release binary, examples, documentation snippets, and
+  documentation site links were checked as part of the build and test process.
+  Exact test counts and benchmark values are recorded in
+  <code>IMPLEMENTATION_REPORT.md</code>.
+</p>
+
+<h2 id="unreleased">Unreleased - current development snapshot</h2>
+
+<p>
+  No date and no version bump. This is not an official release. Everything
+  below was implemented after the 0.1.0-beta release and is grouped by feature
+  area, because this repository has no git history that could prove an order.
+</p>
+
+<h3 id="phase-a">Phase A additions — current development snapshot</h3>
+
+<p>
+  These features were added after the 0.1.0-beta release while preserving all
+  earlier behavior. They share the beta version number because no new release
+  has been published yet.
+</p>
+
+<ul>
+  <li>Structure declarations, construction, field access, nested structures, and field assignment.</li>
+  <li>Arrays, fixed tuples, typed maps, indexing, and element assignment.</li>
+  <li>Structural type expressions <code>[T]</code>, <code>(A, B)</code>, and <code>Map[K, V]</code>.</li>
+  <li>Static diagnostics for duplicate structures, duplicate fields, unknown fields, missing fields, invalid map keys, and collection type mismatches.</li>
+  <li>Runtime bounds checks and map-key lookup errors.</li>
+  <li>Two new complete examples and two new tested documentation snippets.</li>
+</ul>
+
+<h3 id="polyglot-refs">Polyglot shared references (prototype) - current development snapshot</h3>
+
+<ul>
+  <li>Opt-in host references: <code>turchRef(obj)</code> (JS/TS) and <code>turch_ref(obj)</code> (Python); TURCH reads and writes fields and array elements.</li>
+  <li>Mutations visible in both directions, nested identity preserved, handles unwrap to the original host object on export.</li>
+  <li>Copy semantics remain the default; one-shot mode rejects references.</li>
+  <li>Each remote access is a bridge round trip (100 reads: 64 ms vs 8 ms for copies).</li>
+  <li>No explicit release yet; the registry lives until program exit.</li>
+</ul>
+
+<h3 id="polyglot-callbacks">Polyglot host callbacks - current development snapshot</h3>
+
+<ul>
+  <li>Host functions (JavaScript, TypeScript, Python) are callable from TURCH through the persistent bridge.</li>
+  <li>Per-program, deduplicated callback registries; nothing persists after exit.</li>
+  <li>Host exceptions map to TURCH <code>E0336</code> with the original call span; async callbacks and reentrant TURCH calls are rejected explicitly.</li>
+  <li>One-shot bridge mode rejects callbacks.</li>
+</ul>
+
+<h3 id="polyglot-persistent">Polyglot 0.2 persistent bridge - current development snapshot</h3>
+
+<ul>
+  <li>One <code>turch bridge</code> process per host program instead of one per TURCH segment (JavaScript/TypeScript and Python).</li>
+  <li><code>--bridge oneshot</code> keeps the previous per-segment mode as a fallback.</li>
+  <li>Measured improvement: 55% faster at 10 segments, 87% at 50 segments in JavaScript; 73% faster for repeated calls.</li>
+  <li>Protocol and design: <code>POLYGLOT_BRIDGE_PROTOCOL.md</code>, <code>POLYGLOT_PERSISTENT_BRIDGE.md</code>, <code>POLYGLOT_BRIDGE_PERFORMANCE.md</code>.</li>
+</ul>
+
+<h3 id="polyglot-audit">Polyglot 0.2 stability audit - current development snapshot</h3>
+
+<ul>
+  <li>Fixed call-error host-line mapping, blank-line ambiguity, cyclic-value errors, silent <code>undefined</code> for unconvertible TURCH returns, integral-float type loss, and missing-bridge-binary errors.</li>
+  <li>Added a bounded deterministic fuzz suite for host scanning, the JSON parser, and JSON round-tripping.</li>
+  <li>Reports: <code>POLYGLOT_STABILITY_AUDIT.md</code>, <code>POLYGLOT_COMPATIBILITY_MATRIX.md</code>, <code>POLYGLOT_SECURITY_BOUNDARIES.md</code>, <code>POLYGLOT_PERFORMANCE_REPORT.md</code>, <code>POLYGLOT_REMAINING_LIMITATIONS.md</code>.</li>
+  <li>216 tests pass; JavaScript, TypeScript, and Python integration tests use real runtimes.</li>
+</ul>
+
+<h3 id="polyglot-ts-py">Polyglot TypeScript and Python adapters - current development snapshot</h3>
+
+<ul>
+  <li>TypeScript files are type-checked with <code>tsc --noEmit</code> and executed by Node type stripping, with <code>tsc</code> errors remapped to the original host line.</li>
+  <li>Python files generate a <code>.polyglot.py</code> module executed with <code>$PYTHON</code> (or <code>python</code>), padded to keep traceback lines aligned where possible.</li>
+  <li>Rust and C/C++ remain research only.</li>
+</ul>
+
+<h3 id="polyglot-js">Polyglot JavaScript adapter - current development snapshot</h3>
+
+<ul>
+  <li><code>turch polyglot build</code> and <code>turch polyglot run</code> for JavaScript host files, with Node.js execution.</li>
+  <li>Shared scope: TURCH bindings become module-scope <code>var</code>s; JavaScript values are readable in TURCH segments.</li>
+  <li>TURCH functions callable from JavaScript; JSON value exchange in both directions.</li>
+  <li>Line-level source maps for JavaScript stack traces; TURCH errors mapped to host line and column.</li>
+  <li>Host/TURCH name collisions rejected with <code>E0509</code>.</li>
+  <li>TypeScript, Python, Rust, and C adapters remain planned.</li>
+</ul>
+
+<h3 id="polyglot">Polyglot additions - current development snapshot</h3>
+
+<ul>
+  <li>New polyglot subsystem for embedding TURCH blocks in host-language files (16 language presets).</li>
+  <li><code>turch polyglot scan</code>, <code>check</code>, <code>extract</code>, and <code>languages</code> commands.</li>
+  <li>Bridge directives <code>@import name: Type</code> and <code>@export name [as hostName]</code>.</li>
+  <li>Polyglot diagnostics <code>E0501</code>-<code>E0507</code> mapped back to host line and column.</li>
+  <li>Mixed TURCH/host syntax inside one block and host execution remain planned.</li>
+</ul>
+
+<h3 id="audit-02">Engineering audit 0.2 fixes - current development snapshot</h3>
+
+<ul>
+  <li>Fixed a VM panic on <code>Int</code> minimum divided or reduced by <code>-1</code>; both now report <code>E0401</code>.</li>
+  <li>Implemented short-circuit evaluation for <code>&amp;&amp;</code> and <code>||</code> in the VM.</li>
+  <li>The VM now rejects unsupported imports, qualified calls, function values, and nested-scope shadowing with <code>E0400</code> instead of failing later with <code>E0401</code>.</li>
+  <li>Added parser and checker nesting limits (<code>E0106</code>, <code>E0239</code>) so deeply nested input cannot overflow the native stack.</li>
+  <li>Closures now require a return on every non-<code>Void</code> path (<code>E0213</code>) and cannot <code>break</code>/<code>continue</code> out of an enclosing loop (<code>E0217</code>/<code>E0218</code>).</li>
+  <li>Local bindings now consistently shadow named functions; <code>print</code>, <code>Ok</code>, and <code>Err</code> are reserved names (<code>E0207</code>).</li>
+  <li>Imported functions require a qualified call; a module containing its own imports is rejected with <code>E0242</code>.</li>
+  <li><code>math.pow</code> no longer wraps exponents when converting to the internal 32-bit exponent.</li>
+  <li><code>turch fmt</code> ignores braces inside strings and comments and validates the file before rewriting it.</li>
+  <li><code>turch build</code>, <code>turch test</code>, and <code>turch run --vm</code> resolve modules relative to the source file instead of the current working directory.</li>
+  <li>A leading UTF-8 byte-order mark is accepted instead of being rejected as an invalid character.</li>
+  <li><code>Float as Int</code> rejects out-of-range and non-finite values (<code>E0330</code>) instead of silently saturating.</li>
+  <li>Added regression tests and deterministic differential/lexer fuzz tests in <code>tests/audit.rs</code>.</li>
+</ul>
+
+<h3 id="phase-execution">Execution and toolchain additions — current development snapshot</h3>
+
+<ul>
+  <li>Experimental stack-based bytecode VM with <code>turch run --vm</code>.</li>
+  <li><code>turch build</code> writes a readable <code>.tbc</code> bytecode listing.</li>
+  <li><code>turch test</code> runs <code>test_*</code> functions returning <code>Bool</code>.</li>
+  <li><code>turch fmt</code> reindents source files in place.</li>
+  <li>Research notes for memory management, native compilation, WebAssembly, and the VM.</li>
+</ul>
+
+<h3 id="phase-g">Phase G additions — current development snapshot</h3>
+
+<ul>
+  <li>Built-in modules <code>math</code>, <code>string</code>, <code>collections</code>, <code>io</code>, <code>time</code>, and <code>system</code>.</li>
+  <li>File I/O through <code>io.read_file</code> and <code>io.write_file</code> with <code>Result</code> values.</li>
+  <li>One new tested documentation snippet for the standard library.</li>
+</ul>
+
+<h3 id="phase-f">Phase F additions — current development snapshot</h3>
+
+<ul>
+  <li>Local file modules with <code>import name</code> and <code>import name as alias</code>.</li>
+  <li>Qualified calls such as <code>helper.double(21)</code>.</li>
+  <li>Circular import (<code>E0240</code>), missing module (<code>E0241</code>), and nested import (<code>E0242</code>) diagnostics.</li>
+</ul>
+
+<h3 id="phase-e">Phase E additions — current development snapshot</h3>
+
+<ul>
+  <li>Closure expressions with lexical capture by value.</li>
+  <li>Function types <code>fn(A) -&gt; R</code> and first-class function values.</li>
+  <li>Higher-order functions: closures can be stored, passed, and returned.</li>
+</ul>
+
+<h3 id="phase-d">Phase D additions — current development snapshot</h3>
+
+<ul>
+  <li><code>Result[T, E]</code> with <code>Ok(value)</code> and <code>Err(error)</code> constructors.</li>
+  <li>Postfix <code>?</code> propagation from <code>Result</code>-returning functions.</li>
+  <li>Diagnostics <code>E0237</code>/<code>E0238</code> for contextual and placement errors.</li>
+</ul>
+
+<h3 id="phase-c">Phase C additions — current development snapshot</h3>
+
+<ul>
+  <li>Enum declarations with payload-free variants and <code>Enum.Variant</code> construction.</li>
+  <li><code>match</code> expressions with variant and wildcard patterns.</li>
+  <li>Exhaustiveness checking (<code>E0231</code>), unreachable-pattern diagnostics (<code>E0232</code>), and enum equality/printing.</li>
+</ul>
+
+<h3 id="phase-b">Phase B additions — current development snapshot</h3>
+
+<ul>
+  <li>Explicit scalar conversions with <code>as</code> between <code>Int</code>, <code>Float</code>, <code>String</code>, and <code>Bool</code>.</li>
+  <li>Runtime conversion error <code>E0330</code> for invalid string parsing or unsupported targets.</li>
+  <li>One new tested documentation snippet for conversions.</li>
+</ul>
+
+
+<p>
+  The version in <code>Cargo.toml</code> is now <code>0.2.0-beta</code>, prepared
+  but not yet published. See <code>RELEASE_HISTORY_AUDIT.md</code>.
+</p>

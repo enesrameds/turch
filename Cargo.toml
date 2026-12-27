@@ -1,0 +1,23 @@
+[package]
+name = "turch"
+version = "0.2.0-beta"
+edition = "2021"
+rust-version = "1.75"
+description = "The TURCH programming language compiler and interpreter"
+license = "MIT"
+readme = "README.md"
+
+[lib]
+name = "turch"
+path = "src/lib.rs"
+
+[[bin]]
+name = "turch"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

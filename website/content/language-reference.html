@@ -1,0 +1,940 @@
+<p class="note">
+  <span class="note-title">Reference status</span>
+  This reference describes TURCH <strong>0.2.0-beta</strong> (current source tree, prepared but not published; last published release is 0.1.0-beta) exactly as
+  implemented. Anything not described here should be assumed unavailable unless
+  the <a href="roadmap.html">roadmap</a> labels it as planned or research.
+</p>
+
+<h2 id="source">Source files</h2>
+
+<ul>
+  <li>Source is UTF-8 text. Invalid UTF-8 is rejected by the CLI before compilation. A single leading UTF-8 byte-order mark is ignored.</li>
+  <li>The conventional extension is <code>.turch</code>; the compiler does not enforce an extension.</li>
+  <li>A program starts in one file. Local modules can be loaded with <code>import</code>; see <a href="#modules">Modules</a>. Imports are transitive: a module may import other modules. Modules can also be supplied by packages declared in <code>turch.pkg</code>; there are no remote sources.</li>
+  <li>Whitespace separates tokens but is otherwise insignificant. Newlines are <em>not</em> tokens.</li>
+  <li>Semicolons are tokenized and then rejected with <code>E0105</code>. Statements are separated by syntax, not by <code>;</code>.</li>
+</ul>
+
+<h2 id="lexical">Lexical structure</h2>
+
+<h3 id="comments">Comments</h3>
+
+<pre class="output"><code>// A line comment runs to the end of the line.
+/* A block comment. /* Nested block comments are supported. */ Still inside. */</code></pre>
+
+<p>
+  An unterminated block comment is <code>E0005</code>. Block comments may nest
+  to any depth that the available memory allows.
+</p>
+
+<h3 id="identifiers">Identifiers</h3>
+
+<p>
+  An identifier starts with a Unicode alphabetic character or <code>_</code>,
+  and continues with Unicode alphanumeric characters or <code>_</code>. ASCII
+  keywords are reserved and cannot be used as identifiers.
+</p>
+
+<pre class="output"><code>let name = "valid"
+let café = "valid"
+let _count = 1
+let 2fast = 0          // error[E0101]: Expected a variable name, found integer literal</code></pre>
+
+<h3 id="keywords">Keywords</h3>
+
+<table>
+  <thead><tr><th>Keyword</th><th>Status in 0.2.0-beta</th></tr></thead>
+  <tbody>
+    <tr><td><code>let</code></td><td>Variable declaration</td></tr>
+    <tr><td><code>fn</code></td><td>Function declaration</td></tr>
+    <tr><td><code>return</code></td><td>Function return</td></tr>
+    <tr><td><code>if</code>, <code>else</code></td><td>Conditional branches</td></tr>
+    <tr><td><code>for</code>, <code>in</code></td><td>Range and collection loop</td></tr>
+    <tr><td><code>while</code></td><td>Condition loop</td></tr>
+    <tr><td><code>break</code>, <code>continue</code></td><td>Loop control</td></tr>
+    <tr><td><code>true</code>, <code>false</code></td><td>Boolean literals</td></tr>
+    <tr><td><code>struct</code></td><td>Structure declaration and construction</td></tr>
+    <tr><td><code>as</code></td><td>Explicit scalar conversion and import alias</td></tr>
+    <tr><td><code>import</code></td><td>Local module import</td></tr>
+    <tr><td><code>enum</code>, <code>match</code></td><td>Enum declaration and pattern matching</td></tr>
+    <tr><td><code>trait</code></td><td>Trait declaration</td></tr>
+    <tr><td><code>impl</code></td><td>Trait implementation block</td></tr>
+    <tr><td><code>self</code></td><td>Receiver parameter in trait and impl methods</td></tr>
+  </tbody>
+</table>
+
+<h3 id="literals">Literals</h3>
+
+<table>
+  <thead><tr><th>Literal</th><th>Syntax</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Integer</td><td><code>0</code>, <code>42</code>, <code>9000</code></td><td>Decimal only. Must fit in signed 64-bit range when tokenized.</td></tr>
+    <tr><td>Float</td><td><code>2.5</code>, <code>0.75</code></td><td>Decimal point and at least one digit on both sides. No exponent syntax.</td></tr>
+    <tr><td>String</td><td><code>"text"</code></td><td>Double quotes. Cannot span a raw newline.</td></tr>
+    <tr><td>Boolean</td><td><code>true</code>, <code>false</code></td><td>Type <code>Bool</code>.</td></tr>
+  </tbody>
+</table>
+
+<p>String escapes:</p>
+
+<table>
+  <thead><tr><th>Escape</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>\n</code></td><td>Line feed</td></tr>
+    <tr><td><code>\r</code></td><td>Carriage return</td></tr>
+    <tr><td><code>\t</code></td><td>Tab</td></tr>
+    <tr><td><code>\\</code></td><td>Backslash</td></tr>
+    <tr><td><code>\"</code></td><td>Double quote</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Any other escape is <code>E0003</code>. An unterminated string is
+  <code>E0002</code>. An integer outside the <code>i64</code> range is
+  <code>E0004</code>.
+</p>
+
+<h3 id="punctuation">Operators and punctuation</h3>
+
+<pre class="output"><code>(  )  {  }  :  ,  ;  ->  ..
+=  +  -  *  /  %
+==  !=  &lt;  &lt;=  &gt;  &gt;=  &amp;&amp;  ||  !</code></pre>
+
+<p>
+  <code>;</code> is recognized but not valid syntax. <code>-&gt;</code> and
+  <code>..</code> are single tokens. A single <code>&amp;</code> or
+  <code>|</code>, and a lone <code>.</code>, are invalid characters
+  (<code>E0001</code>).
+</p>
+
+<h2 id="types">Types</h2>
+
+<table>
+  <thead><tr><th>Type</th><th>Value set</th><th>Operations</th></tr></thead>
+  <tbody>
+    <tr><td><code>Int</code></td><td>Signed 64-bit integers</td><td><code>+ - * / %</code>, comparison, equality</td></tr>
+    <tr><td><code>Float</code></td><td>IEEE-754 binary64 values</td><td><code>+ - * /</code>, comparison, equality</td></tr>
+    <tr><td><code>String</code></td><td>UTF-8 strings</td><td><code>+</code>, comparison, equality</td></tr>
+    <tr><td><code>Bool</code></td><td><code>true</code>, <code>false</code></td><td><code>&amp;&amp; || !</code>, equality</td></tr>
+    <tr><td><code>Void</code></td><td>Exactly one valueless result</td><td>Cannot be stored, printed, passed, or used with operators</td></tr>
+    <tr><td><code>Name</code></td><td>A declared structure</td><td>Construction, field access, field assignment, equality</td></tr>
+    <tr><td><code>Enum</code></td><td>A declared enum</td><td>Variant construction, matching, equality</td></tr>
+    <tr><td><code>[T]</code></td><td>Array of <code>T</code></td><td>Indexing, element assignment, equality</td></tr>
+    <tr><td><code>(A, B)</code></td><td>Fixed tuple</td><td>Literal index, element assignment, equality</td></tr>
+    <tr><td><code>Map[K, V]</code></td><td>Map from <code>K</code> to <code>V</code></td><td>Keyed indexing, keyed assignment, equality</td></tr>
+    <tr><td><code>Result[T, E]</code></td><td>Success or failure value</td><td><code>Ok</code>, <code>Err</code>, <code>?</code>, equality</td></tr>
+    <tr><td><code>Option[T]</code></td><td>Present or absent value</td><td><code>Some</code>, <code>None</code>, matching, equality</td></tr>
+    <tr><td><code>fn(A) -&gt; R</code></td><td>Function value</td><td>Stored, passed, called</td></tr>
+  </tbody>
+</table>
+
+<p>
+  TURCH has no implicit numeric conversion. <code>1 + 2.0</code> is
+  <code>E0214</code>. Use <code>1 as Float + 2.0</code> to convert explicitly.
+</p>
+
+<h3 id="conversions">Conversions</h3>
+
+<p>
+  <code>expression as Type</code> converts between scalar types. It binds
+  tighter than multiplication and can be chained. Composite types cannot be
+  converted, and an invalid string parse is a runtime error (<code>E0330</code>).
+  <code>Float as Int</code> truncates toward zero and rejects NaN, infinities,
+  and values outside the <code>Int</code> range instead of silently saturating.
+</p>
+
+<h2 id="structures">Structures</h2>
+
+<p>
+  A structure declaration is a nominal record type. Fields are separated by
+  commas; a trailing comma is allowed. Construction uses either the declared
+  name or the <code>struct</code> keyword followed by the name:
+</p>
+
+<pre class="output"><code>struct User {
+    name: String,
+    age: Int,
+}
+
+let a = User { name: "Enes", age: 17 }
+let b = struct User { name: "Ada", age: 20 }
+print(a.name)</code></pre>
+
+<p>
+  Field access uses <code>value.field</code>. Field assignment uses the same
+  syntax as a normal assignment target: <code>user.age = 18</code>. Every
+  declared field must be present in a literal; unknown fields, duplicate fields,
+  missing fields, and wrong field types are static errors.
+</p>
+
+<p>
+  Structures may be generic: <code>struct Box[T] { value: T }</code> is used as
+  <code>Box[Int]</code>. Construction infers the type arguments from the field
+  values, and generic functions can unify against <code>Box[T]</code>.
+</p>
+
+<h2 id="modules">Modules</h2>
+
+<pre class="output"><code>import helper
+import strings as text
+
+print(helper.double(21))
+print(text.shout("hello"))</code></pre>
+
+<p>
+  An import resolves to <code>&lt;name&gt;.turch</code> next to the importing
+  file, or to one of the standard-library modules. All top-level functions in
+  that file are exported under the qualifier and must be called with that
+  qualifier; they are not injected into the importing scope. Imports are
+  transitive: a module's own imports are flattened into the program, so their
+  aliases are also usable from the importing file. A detected cycle is an error
+  (<code>E0240</code>), a missing module file is <code>E0241</code>, and
+  duplicate aliases are <code>E0207</code>. Imports are resolved before execution,
+  so an import may appear anywhere at the top level; the convention is the top
+  of the file. <code>import</code> is a top-level declaration only: inside a
+  function or block it is a parse error. Structures and enums declared in a
+  module are not visible to the importing file. A standard-library module name
+  takes precedence over a local file with the same name (a local
+  <code>math.turch</code> cannot be imported as <code>math</code>). There are no
+  path-like imports, remote sources, or visibility modifiers in this release;
+  modules supplied by <code>turch.pkg</code> dependencies are resolved by name.
+</p>
+
+<p class="note">
+  <span class="note-title">Known limitation</span>
+  A function inside a module that calls a function from another module passes
+  the checker but fails at runtime with <code>E0308 Undefined variable</code>.
+  Keep modules independent and call them from the entry file.
+</p>
+
+<h2 id="stdlib">Standard library</h2>
+
+<table>
+  <thead><tr><th>Module</th><th>Functions</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>math</code></td><td><code>abs(Int)</code>, <code>sqrt(Int)</code>, <code>sqrt_float(Float)</code>, <code>min(Int, Int)</code>, <code>max(Int, Int)</code>, <code>pow(Int, Int)</code>, <code>clamp(Int, Int, Int)</code>, <code>sign(Int)</code>, <code>gcd(Int, Int)</code>, <code>lcm(Int, Int)</code>, <code>floor(Float)</code>, <code>ceil(Float)</code>, <code>round(Float)</code></td><td><code>Int</code> or <code>Float</code></td></tr>
+    <tr><td><code>string</code></td><td><code>length(String)</code>, <code>upper(String)</code>, <code>lower(String)</code>, <code>contains(String, String)</code>, <code>trim(String)</code>, <code>starts_with(String, String)</code>, <code>ends_with(String, String)</code>, <code>replace(String, String, String)</code>, <code>split(String, String)</code>, <code>index_of(String, String)</code>, <code>chars(String)</code>, <code>char_at(String, Int)</code>, <code>reverse(String)</code>, <code>repeat(String, Int)</code>, <code>parse_int(String)</code></td><td><code>Int</code>, <code>String</code>, <code>Bool</code>, <code>[String]</code>, or <code>Result[Int, String]</code></td></tr>
+    <tr><td><code>collections</code></td><td><code>len(value)</code> for arrays, tuples, and maps; <code>contains(collection, value)</code>; <code>reverse(collection)</code>; <code>map_int([Int], fn(Int) -&gt; Int)</code>; <code>filter_int([Int], fn(Int) -&gt; Bool)</code>; <code>fold_int([Int], Int, fn(Int, Int) -&gt; Int)</code>; <code>sum([Int])</code>; <code>sort_int([Int])</code>; <code>index_of_int([Int], Int)</code>; <code>join([String], String)</code></td><td><code>Int</code>, <code>Bool</code>, <code>String</code>, or a collection</td></tr>
+    <tr><td><code>io</code></td><td><code>write_file(String, String)</code>, <code>read_file(String)</code></td><td><code>Result</code></td></tr>
+    <tr><td><code>time</code></td><td><code>now()</code>, <code>sleep(Int)</code>, <code>elapsed_millis(Int)</code>, <code>format_duration(Int)</code></td><td><code>Int</code>, <code>Void</code>, or <code>String</code></td></tr>
+    <tr><td><code>system</code></td><td><code>platform()</code>, <code>args()</code></td><td><code>String</code>, <code>[String]</code></td></tr>
+    <tr><td><code>path</code></td><td><code>join(String, String)</code>, <code>file_name(String)</code>, <code>parent(String)</code>, <code>extension(String)</code>, <code>exists(String)</code></td><td><code>String</code> or <code>Bool</code></td></tr>
+    <tr><td><code>json</code></td><td><code>stringify(value)</code>, <code>stringify_pretty(value)</code>, <code>is_valid(String)</code>, <code>get(String, String)</code>, <code>at(String, Int)</code>, <code>keys(String)</code>, <code>array_length(String)</code>, <code>parse_int(String)</code>, <code>parse_float(String)</code>, <code>parse_bool(String)</code>, <code>parse_string(String)</code></td><td><code>String</code>, <code>Bool</code>, or typed <code>Result</code>s</td></tr>
+    <tr><td><code>testing</code></td><td><code>assert(Bool)</code>, <code>assert_eq(Int, Int)</code>, <code>assert_eq_str(String, String)</code></td><td><code>Void</code> or an <code>E0338</code> diagnostic</td></tr>
+    <tr><td><code>error</code></td><td><code>context(String, String)</code>, <code>message(ErrorContext)</code>, <code>cause(ErrorContext)</code>, <code>render(ErrorContext)</code></td><td><code>ErrorContext</code> or <code>String</code></td></tr>
+    <tr><td><code>net</code></td><td><code>parse_url(String)</code>, <code>format_url(String, String, Int, String)</code></td><td><code>Result[(String, String, Int, String), String]</code> or <code>String</code></td></tr>
+  </tbody>
+</table>
+
+<p>
+  <code>math.sqrt</code> returns the integer floor of the square root and rejects
+  negative input; <code>math.sqrt_float</code> returns a <code>Float</code> and
+  rejects negative or non-finite input with <code>E0336</code>.
+  <code>math.pow</code> rejects negative exponents. String length counts Unicode
+  scalar values. File I/O uses paths given as strings and reports failures
+  through <code>Err</code>. <code>system.args()</code> returns the arguments
+  passed after the source file (<code>turch run app.turch alpha beta</code> gives
+  <code>[alpha, beta]</code>); the program name is not included.
+  <code>time.elapsed_millis(start)</code> measures from a value produced by
+  <code>time.now()</code>. <code>net</code> contains pure URL parsing and
+  formatting helpers; no sockets or network requests are exposed.
+</p>
+
+<h2 id="closures">Closures</h2>
+
+<pre class="output"><code>fn multiplier(x: Int) -&gt; fn(Int) -&gt; Int {
+    return fn(y: Int) -&gt; Int { return x * y }
+}
+
+let double = multiplier(2)
+print(double(5))</code></pre>
+
+<p>
+  A closure expression has the same parameter and return annotation rules as a
+  named function. It captures the values visible where it is created. Scalar
+  captures are copied, so later assignment to the outer binding is not observed.
+  Structures, arrays, tuples, and maps are reference-counted shared values: a
+  closure captures the reference, so field or element mutations made after
+  creation are visible through that reference. Function values can be stored,
+  passed, and returned. Named functions can be used as values by referring to
+  their name. Nested <em>named</em> functions remain rejected; use a closure
+  expression. A closure body is checked like a function body: it may not
+  <code>break</code> or <code>continue</code> out of an enclosing loop.
+</p>
+
+<h2 id="error-handling">Recoverable errors</h2>
+
+<pre class="output"><code>fn parse_positive(value: Int) -&gt; Result[Int, String] {
+    if value &lt;= 0 {
+        return Err("Expected a positive value")
+    }
+    return Ok(value)
+}
+
+fn double(value: Int) -&gt; Result[Int, String] {
+    let checked = parse_positive(value)?
+    return Ok(checked * 2)
+}</code></pre>
+
+<p>
+  <code>Result[T, E]</code> is a built-in generic type. <code>Ok(value)</code> and
+  <code>Err(error)</code> are contextual constructors: the expected type must be a
+  compatible <code>Result</code>, supplied by the enclosing function's return
+  type, a <code>let</code> annotation, or a function parameter type.
+  <code>?</code> unwraps <code>Ok</code> and propagates <code>Err</code> by
+  returning it from the function. It may appear only directly as a
+  <code>let</code>, assignment, or return value; the error type must match the
+  function's error type. It works only with <code>Result</code>, not
+  <code>Option</code> - use <code>match</code> for <code>Option</code>.
+</p>
+
+<h2 id="enums">Enums and matching</h2>
+
+<pre class="output"><code>enum Status { Success, Failure, Pending }
+
+let status = Status.Success
+
+match status {
+    Success =&gt; print("Completed"),
+    Failure =&gt; print("Failed"),
+    Pending =&gt; print("Waiting"),
+}</code></pre>
+
+<p>
+  Enum variants may carry payloads (<code>enum Shape { Circle(Int), Rect(Int, Int), Empty }</code>),
+  constructed as <code>Shape.Circle(2)</code>. A <code>match</code> value may be
+  an enum, a structure, a tuple, a <code>Result</code>, or an
+  <code>Option</code>. Patterns include variant names with nested payload
+  patterns, the wildcard <code>_</code>, bindings, structure patterns
+  (<code>Point { x, y }</code>), and tuple patterns. An arm may have a guard:
+  <code>Pattern if condition =&gt; expression</code>. The checker requires
+  exhaustive coverage (a guarded arm does not count as coverage) and reports
+  unreachable arms. All arms must agree on their result type.
+</p>
+
+<p class="note">
+  <span class="note-title">Printing limitation</span>
+  <code>print</code> renders an enum value as <code>Enum.Variant</code>
+  (<code>Shape.Circle</code>); payload values are not included in the output
+  yet, so distinct payloads print identically. Equality still compares the
+  values themselves.
+</p>
+
+<h2 id="collections">Collections</h2>
+
+<pre class="output"><code>let numbers = [10, 20, 30]          // [Int]
+let pair = ("Enes", 17)             // (String, Int)
+let scores = Map["Enes": 17]        // Map[String, Int]
+
+print(numbers[0])                   // 10
+print(pair.0)                       // Enes
+print(scores["Enes"])               // 17
+
+numbers[1] = 99
+scores["Enes"] = 18</code></pre>
+
+<p>
+  Arrays require all elements to have the same type. Tuple element types are
+  positional and the length is fixed. Map keys must be <code>Int</code>,
+  <code>String</code>, or <code>Bool</code>; all keys and all values in one
+  literal must share a type. An empty collection needs an annotation such as
+  <code>let a: [Int] = []</code> or
+  <code>let m: Map[String, Int] = Map[]</code>.
+</p>
+
+<p>
+  A duplicate key in a map literal keeps the last value:
+  <code>Map["a": 1, "a": 2]</code> is <code>Map["a": 2]</code>.
+</p>
+
+<p>
+  Mutating a map inside <code>for key in map</code> is allowed: updating values
+  and inserting new keys does not disturb the iteration, which visits the keys
+  present when it started. Array iteration likewise visits the elements as they
+  were at entry: editing an element in the body changes the array but not the
+  value the loop visits. A structure element is a shared reference, so mutating
+  it through the loop variable does update the array.
+</p>
+
+<p>
+  Map iteration and printing are ordered by key: numeric for <code>Int</code>,
+  lexicographic for <code>String</code>, and <code>false</code> before
+  <code>true</code> for <code>Bool</code>. Output is therefore deterministic.
+</p>
+
+<p>
+  Array and map indexing accept dynamic expressions of the key type. Tuple
+  indexing requires an integer literal because the shape is static. Array
+  indices are checked at runtime (<code>E0320</code>); tuple indices are checked
+  at compile time (<code>E0229</code> out of range, <code>E0230</code> for a
+  non-literal). A missing map key is a runtime error (<code>E0328</code>).
+  <code>for</code> works on integer ranges and over arrays, tuples (uniform
+  element type), and map keys.
+</p>
+
+<h2 id="variables">Variables and scopes</h2>
+
+<pre class="output"><code>let inferred = 42
+let annotated: Int = 42
+let shadowed = "outer"
+
+if true {
+    let shadowed = "inner"
+    print(shadowed)     // inner
+}
+
+print(shadowed)         // outer</code></pre>
+
+<ul>
+  <li>A declaration requires an initializer; there is no uninitialized binding.</li>
+  <li>Without an annotation, the binding type is the initializer's type.</li>
+  <li>With an annotation, the initializer must have exactly that type.</li>
+  <li>A binding may be reassigned, but never changes type.</li>
+  <li>Redeclaring a name in the same scope is <code>E0208</code>.</li>
+  <li>Inner scopes may shadow outer names. Function parameters share the function's outermost scope with top-level function-body declarations.</li>
+  <li>A local binding shadows a top-level function with the same name. The built-in names <code>print</code>, <code>Ok</code>, and <code>Err</code> are reserved and cannot be bound (<code>E0207</code>).</li>
+  <li>Top-level variables exist only for top-level statements. Function bodies cannot see them.</li>
+</ul>
+
+<h2 id="expressions">Expressions</h2>
+
+<h3 id="precedence">Precedence and associativity</h3>
+
+<p>Lowest binding to highest:</p>
+
+<table>
+  <thead><tr><th>Level</th><th>Operators</th><th>Associativity</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>||</code></td><td>Left</td></tr>
+    <tr><td>2</td><td><code>&amp;&amp;</code></td><td>Left</td></tr>
+    <tr><td>3</td><td><code>==</code>, <code>!=</code></td><td>Left</td></tr>
+    <tr><td>4</td><td><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td><td>Left</td></tr>
+    <tr><td>5</td><td><code>+</code>, <code>-</code></td><td>Left</td></tr>
+    <tr><td>6</td><td><code>*</code>, <code>/</code>, <code>%</code></td><td>Left</td></tr>
+    <tr><td>7</td><td>Unary <code>-</code>, <code>!</code></td><td>Right</td></tr>
+    <tr><td>8</td><td>Cast <code>as</code></td><td>Left</td></tr>
+    <tr><td>9</td><td>Postfix <code>[index]</code>, <code>.field</code>, method call, <code>?</code></td><td>Left</td></tr>
+    <tr><td>10</td><td>Call <code>f(...)</code>, parentheses</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h3 id="equality">Equality and ordering</h3>
+
+<p>
+  <code>==</code> and <code>!=</code> require both operands to have the same
+  type. It is defined for all scalar types and for enums, structures, arrays,
+  tuples, maps, <code>Result</code>, and <code>Option</code> whose corresponding
+  contents are equal. <code>Void</code> values
+  cannot appear in expressions, so effectively for
+  <code>Int</code>, <code>Float</code>, <code>String</code>, and
+  <code>Bool</code> scalars plus the composite types.
+</p>
+
+<p>
+  Ordering comparisons require two <code>Int</code>, two <code>Float</code>, or
+  two <code>String</code> values. Strings compare lexicographically by UTF-8
+  bytes. Float equality is exact IEEE-754 equality; there is no epsilon
+  comparison.
+</p>
+
+<h3 id="calls">Calls</h3>
+
+<p>
+  Calls use a function name followed by a parenthesized argument list.
+  Trailing commas in calls and parameter lists are accepted. Arity and argument
+  types are checked statically. There are no named arguments or default
+  arguments. Methods come from trait implementations
+  (<code>impl Trait for Type</code>), not from free functions.
+</p>
+
+<h2 id="statements">Statements</h2>
+
+<h3 id="let">Let</h3>
+
+<pre class="output"><code>let name = expression
+let name: Type = expression</code></pre>
+
+<h3 id="assignment">Assignment</h3>
+
+<pre class="output"><code>name = expression</code></pre>
+
+<p>
+  The target must be an assignable place: a previously declared variable, a
+  structure field (<code>user.age</code>), or an array/map element
+  (<code>numbers[1]</code>, <code>scores["Ada"]</code>). Compound assignment
+  (<code>+=</code>), increment (<code>++</code>), and destructuring do not exist.
+</p>
+
+<h3 id="if">If</h3>
+
+<pre class="output"><code>if condition {
+    statements
+} else if other_condition {
+    statements
+} else {
+    statements
+}</code></pre>
+
+<p>
+  The condition must be <code>Bool</code>; parentheses are not required. The
+  <code>else</code> branch is optional. Braces are mandatory, including for a
+  single statement.
+</p>
+
+<h3 id="while">While</h3>
+
+<pre class="output"><code>while condition {
+    statements
+}</code></pre>
+
+<h3 id="for">For</h3>
+
+<pre class="output"><code>for name in start..end {
+    statements
+}
+
+for element in collection {
+    statements
+}</code></pre>
+
+<p>
+  With a range, both bounds must be <code>Int</code> and are evaluated exactly
+  once, before the loop. The range is exclusive: <code>1..4</code> yields 1, 2,
+  3. If <code>start &gt;= end</code>, the body does not run. The loop variable is
+  a fresh <code>Int</code> binding for each iteration and is visible only inside
+  the body.
+</p>
+
+<p>
+  With a collection, the loop binds array elements, elements of a tuple with a
+  uniform element type, or map keys. There is no index variable. Strings are not
+  iterable (<code>E0216</code>); use <code>string.chars(text)</code> to loop
+  over characters.
+</p>
+
+<h3 id="return">Return</h3>
+
+<pre class="output"><code>return expression
+return</code></pre>
+
+<p>
+  <code>return</code> is valid only inside a function. A value must match the
+  declared return type. A non-<code>Void</code> function must have a provable
+  return on every path. The checker treats an <code>if</code>/<code>else</code>
+  whose branches both return as returning; loops, <code>break</code>, and
+  <code>continue</code> are not considered return paths.
+</p>
+
+<p>
+  Bare <code>return</code> is only recognized when the next token is
+  <code>}</code> or end of file. To avoid ambiguity, prefer omitting
+  <code>return</code> in <code>Void</code> functions.
+</p>
+
+<h3 id="loop-control">Break and continue</h3>
+
+<p>
+  <code>break</code> exits the innermost loop; <code>continue</code> starts the
+  next iteration of the innermost loop. Both are errors outside a loop
+  (<code>E0217</code>, <code>E0218</code>).
+</p>
+
+<h2 id="functions">Functions</h2>
+
+<pre class="output"><code>fn name(parameter: Type, another: Type) -&gt; ReturnType {
+    statements
+}</code></pre>
+
+<ul>
+  <li>Function declarations appear at the top level only. Nested functions are rejected.</li>
+  <li>Names must be unique; overloading is not supported.</li>
+  <li>Parameter and return types may be built-in types, declared structures/enums/traits, generic parameters declared on the function (<code>fn id[T](value: T) -&gt; T</code>), or composite types. Declarations are collected before bodies are checked, so a structure may be declared after the function that names it. <code>Void</code> parameters are rejected.</li>
+  <li>Functions may be called before their declaration in source order.</li>
+  <li>Named functions receive a fresh environment containing only parameters and locals; they cannot read top-level variables. Closure expressions are separate first-class values; see <a href="#closures">Closures</a>.</li>
+  <li><code>print</code> is built in and cannot be redeclared.</li>
+  <li>Recursion is supported up to 32 nested TURCH calls. Exceeding the limit is runtime error <code>E0303</code>.</li>
+</ul>
+
+<h3 id="doc-comments">Documentation comments</h3>
+
+<p>
+  A line comment whose text starts with <code>///</code> documents the next
+  top-level declaration. The compiler treats it as an ordinary comment;
+  <code>turch doc</code> collects it and prints Markdown for functions,
+  structures (with fields), enums (with variants), traits (with methods and
+  associated types), and type aliases.
+</p>
+
+<h2 id="execution">Program execution</h2>
+
+<ol>
+  <li>The whole file is lexed. A lexical error stops compilation.</li>
+  <li>The whole file is parsed into an AST. A syntax error stops compilation.</li>
+  <li>Function signatures are collected, then the checker validates all function bodies and top-level statements. Any diagnostics stop compilation before execution.</li>
+  <li>Top-level statements execute in source order. Function declarations themselves produce no runtime effect.</li>
+  <li>Program output is written incrementally to standard output. A runtime error stops execution immediately and is reported on standard error.</li>
+</ol>
+
+<p>
+  A successful run exits with code <code>0</code>. Compilation or runtime
+  errors exit with <code>1</code>. CLI usage and I/O failures exit with
+  <code>2</code>. See the <a href="cli.html">CLI reference</a>.
+</p>
+
+<h2 id="runtime">Runtime behavior</h2>
+
+<h3 id="integers">Integer arithmetic</h3>
+
+<p>
+  <code>Int</code> arithmetic is checked. Addition, subtraction,
+  multiplication, division, remainder, and negation report <code>E0302</code>
+  on overflow. Integer division truncates toward zero; the remainder has the
+  sign of the dividend. Division or remainder by zero reports
+  <code>E0301</code>.
+</p>
+
+<h3 id="floats">Float arithmetic</h3>
+
+<p>
+  <code>Float</code> uses binary64 semantics. Division by <code>0.0</code> is a
+  runtime error rather than infinity or NaN. Other float overflow can still
+  produce infinity. There is no formatting control; <code>print</code> renders
+  finite integral values with one decimal place and other values using Rust's
+  shortest round-trip representation.
+</p>
+
+<h3 id="printing">Printing</h3>
+
+<p>
+  <code>print(value)</code> writes exactly one line per call for scalars. Strings
+  are printed without surrounding quotes. <code>Bool</code> prints as
+  <code>true</code> or <code>false</code>. <code>Void</code> cannot be printed.
+  Inside arrays, tuples, and maps, string elements are also unquoted and
+  newlines are not escaped, so distinct values can render identically
+  (<code>Map["k": 1]</code> for both the integer 1 and the string "1") and a
+  string containing a newline spans several output lines.
+</p>
+
+<h3 id="recursion">Call depth</h3>
+
+<p>
+  The interpreter is recursive over the Rust call stack for nested TURCH calls,
+  with an explicit limit of 32 calls. This is a beta safety boundary, not a
+  language guarantee. Tail calls are not optimized.
+</p>
+
+<h3 id="memory">Memory</h3>
+
+<p>
+  Scalars and strings are owned Rust values. Structures, arrays, tuples, maps,
+  and closures use reference counting (<code>Rc&lt;RefCell&lt;...&gt;&gt;</code>),
+  so a shared composite is freed when its last reference drops - but reference
+  cycles leak. Environments are heap-allocated hash maps scoped to blocks and
+  calls. There is no TURCH garbage collector, no manual <code>free</code>, and
+  no unsafe code in the interpreter. See
+  <a href="compiler-architecture.html#memory">Compiler Architecture: memory
+  model</a>.
+</p>
+
+<h2 id="grammar">Grammar</h2>
+
+<p>
+  The following EBNF describes the accepted syntax. <code>{ x }</code> means
+  zero or more repetitions, <code>[ x ]</code> means optional, and
+  <code>|</code> separates alternatives.
+</p>
+
+<pre class="output"><code>program        = { item } ;
+item           = import_decl | struct_decl | enum_decl | trait_decl | impl_decl
+               | type_alias | function | statement ;
+
+import_decl    = "import" identifier [ "as" identifier ] ;
+trait_decl     = "trait" identifier "{" { "type" identifier | trait_method } "}" ;
+trait_method   = "fn" identifier "(" "self" [ "," param { "," param } ] ")" "-&gt;" type [ block ] ;
+impl_decl      = "impl" identifier [ "for" identifier ] "{" { "type" identifier "=" type | function } "}" ;
+type_alias     = "type" identifier "=" type ;
+
+enum_decl      = "enum" identifier "{" [ variants ] "}" ;
+variants       = variant { "," variant } [ "," ] ;
+variant        = identifier [ "(" [ type { "," type } ] ")" ] ;
+
+struct_decl    = "struct" identifier [ type_params ] "{" [ fields ] "}" ;
+type_params    = "[" type_param { "," type_param } "]" ;
+type_param     = identifier [ ":" identifier { "+" identifier } ] ;
+fields         = field { "," field } [ "," ] ;
+field          = identifier ":" type ;
+function       = "fn" identifier [ type_params ] "(" [ params ] ")" "-&gt;" type block ;
+params         = param { "," param } [ "," ] ;
+param          = identifier ":" type ;
+type           = identifier [ "[" type { "," type } "]" ]
+               | "[" type "]"
+               | "(" [ type { "," type } [ "," ] ] ")"
+               | "Map" "[" type "," type "]"
+               | "Result" "[" type "," type "]"
+               | "Option" "[" type "]"
+               | "fn" "(" [ type { "," type } ] ")" "-&gt;" type ;
+
+block          = "{" { statement } "}" ;
+
+statement      = let_stmt
+               | if_stmt
+               | while_stmt
+               | for_stmt
+               | return_stmt
+               | "break"
+               | "continue"
+               | expression [ "=" expression ] ;
+
+let_stmt       = "let" identifier [ ":" type ] "=" expression ;
+if_stmt        = "if" expression block [ "else" ( if_stmt | block ) ] ;
+while_stmt     = "while" expression block ;
+for_stmt       = "for" identifier "in" expression [ ".." expression ] block ;
+return_stmt    = "return" [ expression ] ;
+
+expression     = or_expr ;
+or_expr        = and_expr { "||" and_expr } ;
+and_expr       = equality { "&amp;&amp;" equality } ;
+equality       = comparison { ( "==" | "!=" ) comparison } ;
+comparison     = term { ( "&lt;" | "&lt;=" | "&gt;" | "&gt;=" ) term } ;
+term           = factor { ( "+" | "-" ) factor } ;
+factor         = unary { ( "*" | "/" | "%" ) unary } ;
+unary          = ( "-" | "!" ) unary | cast ;
+cast           = postfix { "as" type } ;
+postfix        = primary { "[" expression "]" | "." identifier [ "(" [ arguments ] ")" ] | "." integer | "?" } ;
+primary        = integer | float | string | "true" | "false"
+               | "Ok" "(" expression ")" | "Err" "(" expression ")"
+               | "fn" "(" [ params ] ")" "-&gt;" type block
+               | "match" expression "{" [ arms ] "}"
+               | identifier "." identifier "(" [ arguments ] ")"
+               | identifier [ "(" [ arguments ] ")" ]
+               | identifier "{" [ field_inits ] "}"
+               | "struct" identifier "{" [ field_inits ] "}"
+               | "[" [ expression { "," expression } [ "," ] ] "]"
+               | "Map" "[" [ map_entries ] "]"
+               | "(" [ expression { "," expression } [ "," ] ] ")" ;
+field_inits    = identifier ":" expression { "," identifier ":" expression } [ "," ] ;
+arms           = arm { "," arm } [ "," ] ;
+arm            = pattern [ "if" expression ] "=&gt;" expression ;
+pattern        = identifier [ "(" [ pattern { "," pattern } ] ")" ]
+               | "_"
+               | identifier "{" [ field_pattern { "," field_pattern } ] "}"
+               | "(" [ pattern { "," pattern } ] ")" ;
+field_pattern  = identifier [ ":" pattern ] ;
+map_entries    = expression ":" expression { "," expression ":" expression } [ "," ] ;
+arguments      = expression { "," expression } [ "," ] ;
+
+identifier     = ( letter | "_" ) { letter | digit | "_" } ;
+integer        = digit { digit } ;
+float          = digit { digit } "." digit { digit } ;
+string         = '"' { character | escape } '"' ;
+escape         = "\n" | "\r" | "\t" | "\\" | '\"' ;</code></pre>
+
+<p>
+  The parser is single-pass and reports one syntax error at a time. Newlines
+  carry no syntactic meaning, so a statement may technically begin on the same
+  line as the previous one. Writing one statement per line is the recommended
+  style.
+</p>
+
+<p>
+  An implicit structure literal (<code>User { ... }</code>) is recognized only
+  when the name starts with an uppercase letter. This prevents an ordinary
+  identifier followed by a block from being misread as a construction
+  expression. The explicit <code>struct User { ... }</code> form has no such
+  restriction.
+</p>
+
+<h2 id="diagnostics">Diagnostic codes</h2>
+
+<p>
+  Codes are stable for 0.2.0-beta (prepared; carried over from 0.1.0-beta). Line and column numbers are
+  1-based; columns count Unicode scalar values. Multi-line spans are displayed
+  on their first line.
+</p>
+
+<h3 id="lexical-errors">Lexical errors (E00xx)</h3>
+
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>E0001</code></td><td>Invalid character</td></tr>
+    <tr><td><code>E0002</code></td><td>Unterminated string literal</td></tr>
+    <tr><td><code>E0003</code></td><td>Invalid escape sequence</td></tr>
+    <tr><td><code>E0004</code></td><td>Invalid or out-of-range numeric literal</td></tr>
+    <tr><td><code>E0005</code></td><td>Unterminated block comment</td></tr>
+  </tbody>
+</table>
+
+<h3 id="syntax-errors">Syntax errors (E01xx)</h3>
+
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>E0101</code></td><td>Unexpected token; a specific token was expected</td></tr>
+    <tr><td><code>E0102</code></td><td>Unexpected end of file</td></tr>
+    <tr><td><code>E0103</code></td><td>Invalid assignment target</td></tr>
+    <tr><td><code>E0105</code></td><td>Semicolons are not part of TURCH syntax</td></tr>
+    <tr><td><code>E0106</code></td><td>Expression, block, or type nesting exceeds the parser limit</td></tr>
+  </tbody>
+</table>
+
+<h3 id="semantic-errors">Static semantic errors (E02xx)</h3>
+
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>E0201</code></td><td>Undefined variable</td></tr>
+    <tr><td><code>E0202</code></td><td>Type mismatch in a declaration, return, or argument</td></tr>
+    <tr><td><code>E0203</code></td><td>Undefined function</td></tr>
+    <tr><td><code>E0204</code></td><td>Wrong number of arguments</td></tr>
+    <tr><td><code>E0205</code></td><td><code>Void</code> used where a value is required, or as a parameter type</td></tr>
+    <tr><td><code>E0206</code></td><td>Assignment changes a variable's type</td></tr>
+    <tr><td><code>E0207</code></td><td>Duplicate function name</td></tr>
+    <tr><td><code>E0208</code></td><td>Duplicate variable name in the same scope</td></tr>
+    <tr><td><code>E0209</code></td><td>Duplicate parameter name</td></tr>
+    <tr><td><code>E0210</code></td><td>Built-in <code>print</code> redeclared</td></tr>
+    <tr><td><code>E0211</code></td><td><code>return</code> outside a function</td></tr>
+    <tr><td><code>E0212</code></td><td>Missing return value in a non-<code>Void</code> function</td></tr>
+    <tr><td><code>E0213</code></td><td>Function may finish without returning a value</td></tr>
+    <tr><td><code>E0214</code></td><td>Operator not defined for the operand types</td></tr>
+    <tr><td><code>E0215</code></td><td>Condition is not <code>Bool</code></td></tr>
+    <tr><td><code>E0216</code></td><td>For-loop bound is not <code>Int</code></td></tr>
+    <tr><td><code>E0217</code></td><td><code>break</code> outside a loop</td></tr>
+    <tr><td><code>E0218</code></td><td><code>continue</code> outside a loop</td></tr>
+    <tr><td><code>E0219</code></td><td>Unknown type name</td></tr>
+    <tr><td><code>E0220</code></td><td>Duplicate structure declaration</td></tr>
+    <tr><td><code>E0221</code></td><td>Duplicate field in a declaration or literal</td></tr>
+    <tr><td><code>E0223</code></td><td>Invalid map key type</td></tr>
+    <tr><td><code>E0224</code></td><td>Unknown structure field</td></tr>
+    <tr><td><code>E0225</code></td><td>Missing structure field in a literal</td></tr>
+    <tr><td><code>E0226</code></td><td>Field access or indexing on an unsupported type</td></tr>
+    <tr><td><code>E0227</code></td><td>Cannot infer an empty array</td></tr>
+    <tr><td><code>E0228</code></td><td>Cannot infer an empty map</td></tr>
+    <tr><td><code>E0229</code></td><td>Tuple index out of bounds</td></tr>
+    <tr><td><code>E0230</code></td><td>Tuple index is not an integer literal</td></tr>
+    <tr><td><code>E0231</code></td><td>Non-exhaustive match</td></tr>
+    <tr><td><code>E0232</code></td><td>Unreachable pattern</td></tr>
+    <tr><td><code>E0233</code></td><td>Duplicate type name</td></tr>
+    <tr><td><code>E0234</code></td><td>Duplicate enum variant</td></tr>
+    <tr><td><code>E0235</code></td><td>Unknown enum variant</td></tr>
+    <tr><td><code>E0236</code></td><td>`match` value is not an enum</td></tr>
+    <tr><td><code>E0237</code></td><td>`Ok` or `Err` used without a contextual `Result`</td></tr>
+    <tr><td><code>E0238</code></td><td>Invalid `?` placement or error type</td></tr>
+    <tr><td><code>E0239</code></td><td>Expression nesting exceeds the checker limit</td></tr>
+    <tr><td><code>E0240</code></td><td>Circular module import</td></tr>
+    <tr><td><code>E0241</code></td><td>Module file missing or unreadable</td></tr>
+    <tr><td><code>E0242</code></td><td>Retired: nested imports are now supported</td></tr>
+    <tr><td><code>E0330</code></td><td>Invalid explicit conversion</td></tr>
+    <tr><td><code>E0332</code></td><td>`match` received a non-enum value (defensive)</td></tr>
+    <tr><td><code>E0333</code></td><td>No match arm handled the runtime variant (defensive)</td></tr>
+    <tr><td><code>E0334</code></td><td>`?` received a non-Result value (defensive)</td></tr>
+    <tr><td><code>E0243</code></td><td>Cannot infer a type parameter for a generic call</td></tr>
+    <tr><td><code>E0244</code></td><td>Trait implementation is missing a method</td></tr>
+    <tr><td><code>E0245</code></td><td>Method is not declared by the trait</td></tr>
+    <tr><td><code>E0246</code></td><td>Unknown trait</td></tr>
+    <tr><td><code>E0247</code></td><td>Unknown structure in an <code>impl</code></td></tr>
+    <tr><td><code>E0248</code></td><td>Duplicate trait implementation</td></tr>
+    <tr><td><code>E0249</code></td><td>Associated function used as a method (call it as <code>Type.method()</code>)</td></tr>
+    <tr><td><code>E0250</code></td><td>Trait has no such method</td></tr>
+    <tr><td><code>E0251</code></td><td>Method must take <code>self</code> as its first parameter</td></tr>
+    <tr><td><code>E0252</code></td><td>Duplicate trait</td></tr>
+    <tr><td><code>E0254</code></td><td>Generic structure used without type arguments</td></tr>
+    <tr><td><code>E0255</code></td><td>Wrong number of type arguments</td></tr>
+    <tr><td><code>E0256</code></td><td>Argument does not implement a required trait bound</td></tr>
+    <tr><td><code>E0258</code></td><td>Ambiguous method (declared by several bounds)</td></tr>
+    <tr><td><code>E0259</code></td><td>Implementation is missing an associated type</td></tr>
+    <tr><td><code>E0260</code></td><td>Name is not an associated type of the trait</td></tr>
+    <tr><td><code>E0261</code></td><td>Cyclic type alias</td></tr>
+    <tr><td><code>E0262</code></td><td>Duplicate type alias</td></tr>
+    <tr><td><code>E0300</code></td><td>Test function must return <code>Bool</code></td></tr>
+    <tr><td><code>E0337</code></td><td>Host references are not available in this session</td></tr>
+    <tr><td><code>E0399</code></td><td>Debugger stopped the program</td></tr>
+    <tr><td><code>E0501</code></td><td>Unterminated TURCH block (polyglot)</td></tr>
+    <tr><td><code>E0502</code></td><td><code>@endturch</code> without an open TURCH block</td></tr>
+    <tr><td><code>E0503</code></td><td>Nested TURCH block</td></tr>
+    <tr><td><code>E0504</code></td><td>Unknown polyglot directive</td></tr>
+    <tr><td><code>E0505</code></td><td>Bridge directive outside a TURCH block</td></tr>
+    <tr><td><code>E0506</code></td><td>Duplicate host import</td></tr>
+    <tr><td><code>E0507</code></td><td>Unsupported host import type</td></tr>
+    <tr><td><code>E0508</code></td><td>Unbalanced delimiter in a mixed block</td></tr>
+    <tr><td><code>E0509</code></td><td>Host declaration collides with a TURCH declaration</td></tr>
+    <tr><td><code>W0001</code></td><td>Warning: unreachable statement after <code>return</code>, <code>break</code>, or <code>continue</code></td></tr>
+    <tr><td><code>W0002</code></td><td>Warning: <code>if</code> condition is a constant <code>true</code>/<code>false</code></td></tr>
+    <tr><td><code>W0003</code></td><td>Warning: empty block</td></tr>
+  </tbody>
+</table>
+
+<p>
+  <code>W</code> codes come from <code>turch lint</code>; they never change the
+  exit code. <code>E0242</code> is kept for history: nested imports are now
+  supported.
+</p>
+
+<h3 id="runtime-errors">Runtime errors (E03xx)</h3>
+
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>E0301</code></td><td>Division or remainder by zero</td></tr>
+    <tr><td><code>E0302</code></td><td>Integer overflow</td></tr>
+    <tr><td><code>E0303</code></td><td>Maximum call depth exceeded</td></tr>
+    <tr><td><code>E0304</code></td><td>Assignment to an undefined variable (defensive)</td></tr>
+    <tr><td><code>E0305</code></td><td>Failed to write program output</td></tr>
+    <tr><td><code>E0306</code></td><td>Function finished without returning (defensive)</td></tr>
+    <tr><td><code>E0307</code></td><td>Undefined function (defensive)</td></tr>
+    <tr><td><code>E0308</code></td><td>Undefined variable (defensive)</td></tr>
+    <tr><td><code>E0309</code></td><td>For-loop bounds were not <code>Int</code> (defensive)</td></tr>
+    <tr><td><code>E0310</code></td><td>Condition was not <code>Bool</code> (defensive)</td></tr>
+    <tr><td><code>E0311</code></td><td><code>print</code> arity mismatch (defensive)</td></tr>
+    <tr><td><code>E0312</code></td><td>Attempt to print <code>Void</code> (defensive)</td></tr>
+    <tr><td><code>E0313</code></td><td>Call arity mismatch (defensive)</td></tr>
+    <tr><td><code>E0314</code></td><td>Loop control escaped a function (defensive)</td></tr>
+    <tr><td><code>E0315</code></td><td>Runtime operator type error (defensive)</td></tr>
+    <tr><td><code>E0320</code></td><td>Array or tuple index out of bounds</td></tr>
+    <tr><td><code>E0323</code></td><td>Field access on a non-structure value</td></tr>
+    <tr><td><code>E0324</code></td><td>Unknown field at runtime (defensive)</td></tr>
+    <tr><td><code>E0325</code></td><td>Unsupported runtime map key (defensive)</td></tr>
+    <tr><td><code>E0327</code></td><td>Non-integer collection index (defensive)</td></tr>
+    <tr><td><code>E0328</code></td><td>Map key not found</td></tr>
+    <tr><td><code>E0329</code></td><td>Indexing an unsupported value</td></tr>
+    <tr><td><code>E0330</code></td><td>Invalid explicit conversion</td></tr>
+    <tr><td><code>E0332</code></td><td>`match` received a non-enum value (defensive)</td></tr>
+    <tr><td><code>E0333</code></td><td>No match arm handled the runtime variant (defensive)</td></tr>
+    <tr><td><code>E0334</code></td><td>`?` received a non-Result value (defensive)</td></tr>
+    <tr><td><code>E0335</code></td><td>Attempt to call a non-function value</td></tr>
+    <tr><td><code>E0336</code></td><td>Standard-library argument or function error</td></tr>
+    <tr><td><code>E0400</code></td><td>Feature unsupported by the experimental bytecode VM</td></tr>
+    <tr><td><code>E0401</code></td><td>Experimental bytecode VM runtime error</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Defensive runtime errors should be unreachable after a successful static
+  check. They remain in the interpreter so that an internal checker bug cannot
+  cause undefined behavior or a panic.
+</p>
+
+<h2 id="limitations">Known language limitations</h2>
+
+<ul>
+  <li>The literal for the most negative <code>i64</code> value cannot be written directly, because the tokenizer parses the magnitude first and <code>9223372036854775808</code> is out of range.</li>
+  <li>No implicit conversions; all scalar conversions must use <code>as</code>.</li>
+  <li>Structures are nominal records; methods come only from trait implementations, and there is no inheritance or visibility.</li>
+  <li>Collection iteration binds elements (arrays, uniform tuples) or keys (maps); there is no iterator protocol and no index during iteration.</li>
+  <li>Arrays and tuples cannot grow or shrink; maps can only be modified by keyed assignment.</li>
+  <li>Generics and traits are implemented for functions and structures. Explicit type arguments at call sites (<code>id[Int](1)</code>) are not supported, generic function values do not instantiate type parameters, and <code>Ok</code>/<code>Err</code>/<code>Some</code>/<code>None</code> arguments do not participate in generic inference - annotate the value or pass a typed variable.</li>
+  <li>Modules come from local files or packages declared in <code>turch.pkg</code>. Imports are transitive, and every module alias is visible program-wide. Module structures and enums are not exported to the importing file.</li>
+  <li>Named functions cannot read top-level variables. Closures copy scalar captures but share reference-counted structures, arrays, tuples, and maps; see the closure section. Function values compare by identity (<code>f == f</code> is true, <code>f == g</code> is false) although function equality is not specified.</li>
+  <li>Recoverable failures use <code>Result</code>; there are no exceptions or <code>try</code>/<code>catch</code> constructs.</li>
+  <li>Associated types can be declared in a trait and bound in an impl, but an impl method signature cannot name the associated type (<code>Item</code>); write the concrete type instead (<code>E0244</code> otherwise).</li>
+  <li>No standard input and no network I/O; <code>net</code> only parses and formats URLs. File I/O is available through <code>io.read_file</code> and <code>io.write_file</code> and is not sandboxed.</li>
+  <li>No newline sensitivity, which makes bare <code>return</code> placement significant.</li>
+  <li>No destructuring in <code>let</code>: <code>let (a, b) = pair</code> is a parse error. Bind the whole value and read <code>pair.0</code>/<code>pair.1</code>, or match it.</li>
+  <li><code>if</code> is a statement, not an expression: <code>let x = if c { 1 } else { 2 }</code> is a parse error. Use a mutable variable or <code>match</code> (<code>match</code> does produce a value).</li>
+  <li>A <code>match</code> arm must be an expression: <code>A =&gt; return x</code> and <code>A =&gt; { statements }</code> are parse errors. Call a function from the arm, or assign the match result and return it.</li>
+  <li>A function value stored in a collection element cannot be called directly (<code>table[key]()</code> is a parse error). Bind it first: <code>let f = table[key]</code>, then <code>f()</code>.</li>
+  <li>No tail-call optimization; call depth is capped at 32.</li>
+  <li>Expression, block, and type nesting is capped at 32 levels so the parser and checker cannot exhaust the native stack.</li>
+  <li>No Unicode grapheme-level string operations. Strings support concatenation, ordering, and the <code>string</code> module helpers (<code>length</code>, <code>upper</code>, <code>lower</code>, <code>chars</code>, <code>char_at</code>, <code>split</code>, ...).</li>
+  <li>The experimental bytecode VM supports a scalar subset only; see <a href="compiler-architecture.html#vm">Compiler Architecture: Bytecode VM</a>.</li>
+</ul>

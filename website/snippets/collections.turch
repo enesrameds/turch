@@ -1,0 +1,19 @@
+// Arrays, tuples, maps, indexing, and element assignment.
+let numbers = [10, 20, 30]
+print(numbers[0])
+numbers[1] = 99
+print(numbers)
+
+let person = ("Enes", 17)
+print(person.0)
+print(person[1])
+
+let scores = Map["Enes": 17, "Ada": 20]
+print(scores["Ada"])
+scores["Ada"] = 21
+print(scores["Ada"])
+
+let empty: [Int] = []
+let table: Map[String, Int] = Map[]
+print(empty)
+print(table)

@@ -1,0 +1,10 @@
+// Multi-file program: run with `turch run examples/modules/main.turch`.
+import geometry
+import report
+let origin = geometry.point(0, 0)
+let corner = geometry.point(3, 4)
+let squared = geometry.distance_squared(origin, corner)
+let manhattan = geometry.manhattan(origin, corner)
+print(squared)
+print(manhattan)
+print(report.describe(squared, manhattan))

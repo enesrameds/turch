@@ -1,0 +1,13 @@
+// A small standard library tour. No file I/O here.
+import math
+import string as text
+import collections
+import system
+
+print(math.abs(-7))
+print(math.sqrt(17))
+print(math.pow(2, 5))
+print(text.upper("turch"))
+print(text.length("TURCH"))
+print(collections.len([10, 20, 30]))
+print(system.platform() != "")

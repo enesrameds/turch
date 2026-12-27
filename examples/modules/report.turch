@@ -1,0 +1,4 @@
+// A second module. It is independent of `geometry`: `main.turch` imports both.
+fn describe(squared: Int, manhattan: Int) -> String {
+    return "squared=" + squared as String + " manhattan=" + manhattan as String
+}

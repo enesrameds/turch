@@ -1,0 +1,45 @@
+// A small command-line utility: count lines and words in a text file.
+//
+//   turch run examples/wordcount.turch examples/wordcount-sample.txt
+//
+// Program arguments after the source file are available through system.args().
+import io
+import string
+import system
+import collections
+fn count_words(lines: [String]) -> Int {
+    let total = 0
+    for line in lines {
+        for word in string.split(string.trim(line), " ") {
+            if word != "" {
+                total = total + 1
+            }
+        }
+    }
+    return total
+}
+fn count_non_empty(lines: [String]) -> Int {
+    let total = 0
+    for line in lines {
+        if string.trim(line) != "" {
+            total = total + 1
+        }
+    }
+    return total
+}
+fn summarize(text: String) -> String {
+    let lines = string.split(text, "\n")
+    return "lines: " + count_non_empty(lines) as String + "\nwords: " + count_words(lines) as String
+}
+let arguments = system.args()
+if collections.len(arguments) == 0 {
+    print("usage: wordcount <file>")
+} else {
+    let path = arguments[0]
+    let content = io.read_file(path)
+    let report = match content {
+        Ok(text) => summarize(text),
+        Err(reason) => "error: " + reason,
+    }
+    print(report)
+}

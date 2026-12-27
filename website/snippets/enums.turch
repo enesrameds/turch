@@ -1,0 +1,14 @@
+// Enums and exhaustive pattern matching.
+enum Status {
+    Success,
+    Failure,
+    Pending,
+}
+
+let status = Status.Success
+
+match status {
+    Success => print("Completed"),
+    Failure => print("Failed"),
+    Pending => print("Waiting"),
+}

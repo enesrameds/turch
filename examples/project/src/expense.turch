@@ -1,0 +1,23 @@
+// Expense records: parsing one JSON object and summing a list.
+import string
+import json
+struct Expense {
+    category: String,
+    amount: Int,
+}
+// `text` is one JSON object like {"category":"food","amount":1250}.
+// Amounts are integer cents.
+fn parse_expense(text: String) -> Result[Expense, String] {
+    let category_json = json.get(text, "category")?
+    let category = json.parse_string(category_json)?
+    let amount_json = json.get(text, "amount")?
+    let amount = string.parse_int(amount_json)?
+    return Ok(Expense { category: category, amount: amount })
+}
+fn total(entries: [Expense]) -> Int {
+    let sum = 0
+    for entry in entries {
+        sum = sum + entry.amount
+    }
+    return sum
+}

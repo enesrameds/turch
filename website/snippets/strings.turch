@@ -1,0 +1,4 @@
+print("line one\nline two")
+print("tab:\there")
+print("quote: \"")
+print("backslash: \\")

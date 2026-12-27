@@ -1,0 +1,190 @@
+<p class="note">
+  <span class="note-title">Project state</span>
+  TURCH is an early, single-maintainer-scale codebase. Contribution processes
+  are intentionally lightweight, but correctness, test coverage, and honest
+  documentation are not optional.
+</p>
+
+<h2 id="structure">Project structure</h2>
+
+<pre class="output"><code>turch/
+├── Cargo.toml
+├── Cargo.lock
+├── README.md
+├── CHANGELOG.md
+├── IMPLEMENTATION_REPORT.md
+├── LICENSE
+├── src/
+│   ├── main.rs            binary entry point
+│   ├── lib.rs             public compile/check/run API
+│   ├── token.rs           spans and token kinds
+│   ├── lexer.rs           source to tokens
+│   ├── ast.rs             program, statements, expressions
+│   ├── parser.rs          tokens to AST
+│   ├── types.rs           built-in type set
+│   ├── checker.rs         static semantic analysis
+│   ├── interpreter.rs     tree-walking execution
+│   ├── diagnostics.rs     diagnostic rendering
+│   └── cli.rs             command-line interface
+├── tests/
+│   ├── language.rs        language end-to-end tests
+│   ├── cli.rs             process-level CLI tests
+│   └── docs.rs            documentation snippet verification
+├── examples/              complete runnable programs
+├── website/
+│   ├── build.mjs          single-file site generator
+│   ├── pages.mjs          page registry
+│   ├── content/           page bodies
+│   ├── snippets/          tested documentation fragments
+│   ├── assets/            CSS, JS, browser demo, favicon sources
+│   ├── test-demo.mjs      checks for the browser demo interpreter
+├── docs/
+│   └── index.html         generated single-file documentation site
+├── benchmarks/            workloads and measurement scripts
+└── target/                Cargo build output (not committed)</code></pre>
+
+<h2 id="setup">Development setup</h2>
+
+<ol>
+  <li>Install Rust 1.75 or newer.</li>
+  <li>Clone or unpack the project.</li>
+  <li>Run <code>cargo test</code> to confirm the baseline.</li>
+</ol>
+
+<p>
+  The compiler has no third-party dependencies. Building and testing work
+  offline. Node.js is only needed to regenerate the documentation site; the
+  committed <code>docs/index.html</code> can be opened directly.
+</p>
+
+<h2 id="commands">Required commands</h2>
+
+<pre class="output"><code>cargo fmt --check      # formatting must be clean
+cargo check            # compiler must be warning-free
+cargo test             # all unit and integration tests must pass
+cargo build --release  # optimized binary</code></pre>
+
+<p>
+  Run all four before declaring a change complete. A failing test must be
+  fixed or explained as a real blocker; it must never be deleted or ignored to
+  make the suite green.
+</p>
+
+<h2 id="tests">Testing rules</h2>
+
+<ul>
+  <li><strong>Lexer:</strong> literal forms, escapes, comments, spans, and lexical failures.</li>
+  <li><strong>Parser:</strong> precedence, statement shapes, malformed syntax, and reserved constructs.</li>
+  <li><strong>Checker:</strong> undefined names, type mismatches, arity, operator rules, conditions, return paths, and loop control.</li>
+  <li><strong>Interpreter:</strong> values, scoping, functions, loops, short-circuiting, overflow, and division by zero.</li>
+  <li><strong>CLI:</strong> success, failure, stdout/stderr separation, and exit codes.</li>
+  <li><strong>Docs:</strong> every <code>website/snippets/*.turch</code> is checked and executed; when a matching <code>.out</code> file exists, output must match exactly. Every <code>examples/*.turch</code> is executed and its output is asserted.</li>
+</ul>
+
+<p>
+  Add a regression test for every bug fix. Tests should assert observable
+  behavior and diagnostic codes, not private implementation details unless the
+  detail is the contract.
+</p>
+
+<pre class="output"><code>cargo test
+cargo test --test language
+cargo test --test cli
+cargo test --test docs
+cargo test checker::</code></pre>
+
+<h2 id="docs">Documentation workflow</h2>
+
+<p>
+  The published site is one self-contained file, <code>docs/index.html</code>.
+  It embeds all pages, styles, scripts, search data, and anchor routing. No web
+  server, bundler, or <code>npm install</code> is required to read it.
+</p>
+
+<p>
+  After editing content, snippets, styles, or page metadata, regenerate it:
+</p>
+
+<pre class="output"><code>node website/build.mjs
+node website/test-demo.mjs
+node website/test-a11y.mjs
+node website/test-examples.mjs
+node website/test-guides.mjs</code></pre>
+
+<p>
+  The generator performs these checks and fails on violations:
+</p>
+
+<ul>
+  <li>Every referenced snippet or example exists.</li>
+  <li>Content does not introduce an <code>h1</code>; the layout supplies it.</li>
+  <li>Heading IDs are kebab-case and unique per page.</li>
+  <li>Every internal link resolves to a real page or heading.</li>
+  <li>All pages are present and all directives are valid.</li>
+  <li>Unused snippets produce a warning so documentation and tests do not drift.</li>
+</ul>
+
+<p>
+  <code>test-a11y.mjs</code> additionally checks the generated page for a
+  language attribute, a skip link, unique element IDs, resolving internal
+  anchors, and accessible names on form controls and buttons.
+  <code>test-examples.mjs</code> runs every example embedded on the Examples
+  page and diffs its output against the published text.
+  <code>test-guides.mjs</code> checks the relative links in the offline
+  Markdown guides under <code>docs/guides/</code>. Run all three after every
+  build.
+</p>
+
+<p>
+  Do not edit <code>docs/index.html</code> by hand; it is generated. The source
+  of truth is <code>website/</code> plus the compiler's actual behavior.
+</p>
+
+<h2 id="language-changes">Changing the language</h2>
+
+<p>A language change is complete only when all of the following hold:</p>
+
+<ol>
+  <li>The grammar and semantics are decided and written down before implementation.</li>
+  <li>Lexer, parser, AST, checker, and interpreter changes are consistent.</li>
+  <li>New diagnostics have stable codes, useful spans, and documented help text.</li>
+  <li>Positive, negative, and regression tests cover the change.</li>
+  <li>The language reference, tour, and changelog are updated.</li>
+  <li>Examples still execute and their asserted outputs are correct.</li>
+  <li><code>cargo fmt --check</code>, <code>cargo check</code>, and <code>cargo test</code> pass.</li>
+</ol>
+
+<p>
+  Do not silently change core syntax or type rules. If an alternative design is
+  plausible, record it in the architecture notes and explain the chosen
+  tradeoff.
+</p>
+
+<h2 id="style">Code and diagnostic style</h2>
+
+<ul>
+  <li>Keep modules focused; do not grow <code>main.rs</code> into the compiler.</li>
+  <li>Prefer explicit data structures over string-based parsing or stringly typed state.</li>
+  <li>Avoid <code>unsafe</code>. The interpreter currently contains none.</li>
+  <li>Do not panic for user-triggerable conditions; return a diagnostic.</li>
+  <li>Diagnostics use lowercase message bodies where they continue a sentence and backticks around identifiers and tokens.</li>
+  <li>Every diagnostic should answer: what failed, where, and what to try next.</li>
+  <li>Do not add a dependency for a small utility. Justify any dependency in the change description.</li>
+</ul>
+
+<h2 id="honesty">Honesty requirements</h2>
+
+<ul>
+  <li>Never describe a planned feature as implemented in the reference, tour, CLI, or examples.</li>
+  <li>Never add a button, command, or navigation target that does nothing.</li>
+  <li>Never hide failing tests or fabricated benchmark numbers.</li>
+  <li>Never claim memory management, backends, or platform support that does not exist.</li>
+  <li>When a feature is too large, ship a smaller coherent version and document the limitation.</li>
+</ul>
+
+<h2 id="license">License</h2>
+
+<p>
+  TURCH is released under the MIT License. By contributing, you agree that your
+  contribution may be distributed under the same license.
+</p>

@@ -1,0 +1,17 @@
+// Recoverable errors with Result[T, E] and `?`.
+fn divide(a: Int, b: Int) -> Result[Int, String] {
+    if b == 0 {
+        return Err("Division by zero")
+    }
+    return Ok(a / b)
+}
+
+fn compute(a: Int, b: Int) -> Result[Int, String] {
+    let value = divide(a, b)?
+    return Ok(value + 1)
+}
+
+print(divide(10, 2))
+print(divide(10, 0))
+print(compute(9, 3))
+print(compute(9, 0))

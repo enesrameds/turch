@@ -1,0 +1,5 @@
+// Line comments end at the newline.
+/* Block comments nest, so /* this is fine */ and this closes too. */
+let value = 1
+
+print(value)

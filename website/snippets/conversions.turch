@@ -1,0 +1,13 @@
+// Explicit scalar conversions with `as`.
+let count = 17
+let ratio = count as Float
+let truncated = 2.9 as Int
+let flag = count as Bool
+
+print(ratio)
+print(truncated)
+print(flag)
+print("42" as Int)
+print(2.5 as String)
+print(true as String)
+print("false" as Bool)

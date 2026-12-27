@@ -1,0 +1,466 @@
+<p class="note">
+  <span class="note-title">Verified examples</span>
+  Every program on this page is part of the repository's <code>examples/</code>
+  directory. The integration suite executes the original example set, and every
+  program shown here was also run with the current compiler; the complete
+  standard output is reproduced verbatim. Run any example with
+  <code>turch run examples/&lt;name&gt;.turch</code>.
+</p>
+
+<h2 id="hello">Hello World</h2>
+
+<p>The smallest complete TURCH program.</p>
+
+{{example:hello}}
+
+<p>Output:</p>
+
+<pre class="output"><code>Hello, TURCH!</code></pre>
+
+<h2 id="variables">Variables</h2>
+
+<p>
+  Demonstrates annotation, inference, reassignment, block scope, and
+  shadowing. The outer <code>name</code> is restored after the inner block ends.
+</p>
+
+{{example:variables}}
+
+<p>Output:</p>
+
+<pre class="output"><code>Enes
+17
+1.82
+true
+After one year:
+18
+Shadowed
+Enes</code></pre>
+
+<h2 id="functions">Functions</h2>
+
+<p>
+  Functions with parameters, return values, and bounded recursion. A function
+  can call itself; the beta permits up to 32 nested calls.
+</p>
+
+{{example:functions}}
+
+<p>Output:</p>
+
+<pre class="output"><code>Hello, TURCH
+720
+42</code></pre>
+
+<h2 id="conditions">Conditions</h2>
+
+<p>
+  Boolean conditions, comparison operators, logical operators, and an
+  <code>else if</code> chain. TURCH requires braces around every branch and
+  rejects non-boolean conditions.
+</p>
+
+{{example:conditions}}
+
+<p>Output:</p>
+
+<pre class="output"><code>Minor
+Entry denied
+Teenager</code></pre>
+
+<h2 id="loops">Loops</h2>
+
+<p>
+  An exclusive integer range, a <code>while</code> loop, and
+  <code>break</code>/<code>continue</code>. The second loop prints only odd
+  numbers below 10.
+</p>
+
+{{example:loops}}
+
+<p>Output:</p>
+
+<pre class="output"><code>Sum from 1 to 10:
+55
+3
+2
+1
+Liftoff
+1
+3
+5
+7
+9</code></pre>
+
+<h2 id="fizzbuzz">FizzBuzz</h2>
+
+<p>
+  A complete FizzBuzz implementation using modulo, conditions, and a range.
+</p>
+
+{{example:fizzbuzz}}
+
+<p>Output:</p>
+
+<pre class="output"><code>1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz</code></pre>
+
+<h2 id="structures">Structures</h2>
+
+<p>
+  A complete structure example with nested values and field assignment. It also
+  exercises <code>Point { ... }</code> construction without the
+  <code>struct</code> keyword.
+</p>
+
+{{example:structures}}
+
+<p>Output:</p>
+
+<pre class="output"><code>Square
+2
+3
+10
+20</code></pre>
+
+<h2 id="collections">Collections</h2>
+
+<p>
+  Arrays, tuples, and maps with indexing and element assignment. Empty arrays
+  and maps are created with type annotations.
+</p>
+
+{{example:collections}}
+
+<p>Output:</p>
+
+<pre class="output"><code>10
+[10, 99, 30]
+Enes
+17
+20
+21</code></pre>
+
+<h2 id="calculator">Calculator</h2>
+
+<p>
+  A function-based calculator. The beta has no standard input, so the operands
+  are fixed in the source. The function handles division by zero before
+  dividing, because a runtime division by zero would abort the program.
+</p>
+
+{{example:calculator}}
+
+<p>Output:</p>
+
+<pre class="output"><code>add:
+24
+subtract:
+12
+multiply:
+108
+divide:
+3</code></pre>
+
+<p class="note">
+  <span class="note-title">Try it</span>
+  Run <code>turch check examples/calculator.turch</code> to validate it without
+  producing output, or <code>turch run examples/calculator.turch</code> to
+  execute it.
+</p>
+
+<h2 id="enums">Enums and Matching</h2>
+
+<p>
+  An enum with payload variants, exhaustive <code>match</code>, and guarded
+  arms. Variants are constructed with the enum name: <code>Shape.Circle(2)</code>.
+</p>
+
+{{example:enums}}
+
+<p>Output:</p>
+
+<pre class="output"><code>small circle
+12
+rectangle
+12
+square
+25
+empty
+0</code></pre>
+
+<h2 id="errors">Error Handling</h2>
+
+<p>
+  <code>Result</code> values, <code>?</code> propagation inside a
+  <code>Result</code>-returning function, matching on <code>Ok</code>/<code>Err</code>,
+  and the <code>error</code> module's context value.
+</p>
+
+{{example:errors}}
+
+<p>Output:</p>
+
+<pre class="output"><code>ok: 12
+error: not a positive number
+error: Cannot parse `abc` as Int
+Could not read config
+file missing
+Could not read config: file missing</code></pre>
+
+<h2 id="closures">Closures and Functional Helpers</h2>
+
+<p>
+  Functions that return closures, closures passed as arguments, and the
+  <code>collections</code> helpers <code>map_int</code>, <code>filter_int</code>,
+  <code>fold_int</code>, and <code>sum</code>.
+</p>
+
+{{example:closures}}
+
+<p>Output:</p>
+
+<pre class="output"><code>15
+10
+[1, 4, 9, 16, 25]
+[2, 4]
+15
+15</code></pre>
+
+<h2 id="generics">Generics and Traits</h2>
+
+<p>
+  A generic structure (<code>Box[T]</code>), generic functions with and without
+  a trait bound, a trait with two implementations, and static dispatch through
+  <code>value.show()</code>.
+</p>
+
+{{example:generics}}
+
+<p>Output:</p>
+
+<pre class="output"><code>42
+label(hi)
+label(a)
+count(3)</code></pre>
+
+<h2 id="stdlib-tour">Standard Library Tour</h2>
+
+<p>
+  One verified call path through <code>math</code>, <code>string</code>,
+  <code>collections</code>, <code>path</code>, <code>json</code>,
+  <code>testing</code>, and <code>error</code>.
+</p>
+
+{{example:stdlib}}
+
+<p>Output:</p>
+
+<pre class="output"><code>7
+4
+10
+1024
+2
+3
+TURCH
+padded
+a+b+c
+blue
+2
+3
+true
+[2, 1, 3]
+[3, 1, 2]
+demo.turch
+src/examples
+turch
+true
+Ok(""turch"")
+Ok("20")
+Parse failed: unexpected token</code></pre>
+
+<h2 id="modules">Modules</h2>
+
+<p>
+  A program can import other <code>.turch</code> files that sit next to it.
+  Each import gets an alias (<code>import geometry</code>), and functions are
+  called through it (<code>geometry.point(0, 0)</code>). This three-file example
+  lives in <code>examples/modules/</code> and was run as shown; the excerpt may
+  differ from the repository files in whitespace only.
+</p>
+
+<p><code>geometry.turch</code>:</p>
+
+<pre class="output"><code>import math
+
+struct Point {
+    x: Int,
+    y: Int,
+}
+
+fn point(x: Int, y: Int) -> Point {
+    return Point { x: x, y: y }
+}
+
+fn distance_squared(a: Point, b: Point) -> Int {
+    let dx = a.x - b.x
+    let dy = a.y - b.y
+    return dx * dx + dy * dy
+}
+
+fn manhattan(a: Point, b: Point) -> Int {
+    return math.abs(a.x - b.x) + math.abs(a.y - b.y)
+}</code></pre>
+
+<p><code>report.turch</code> and <code>main.turch</code>:</p>
+
+<pre class="output"><code>// report.turch
+fn describe(squared: Int, manhattan: Int) -> String {
+    return "squared=" + squared as String + " manhattan=" + manhattan as String
+}
+
+// main.turch
+import geometry
+import report
+
+let origin = geometry.point(0, 0)
+let corner = geometry.point(3, 4)
+let squared = geometry.distance_squared(origin, corner)
+let manhattan = geometry.manhattan(origin, corner)
+print(squared)
+print(manhattan)
+print(report.describe(squared, manhattan))</code></pre>
+
+<pre class="output"><code>$ turch run examples/modules/main.turch
+25
+7
+squared=25 manhattan=7</code></pre>
+
+<p class="note">
+  <span class="note-title">Known limitation</span>
+  A function inside a module cannot call a function from another module at
+  runtime: the checker accepts it, but execution reports
+  <code>E0308 Undefined variable</code>. Keep modules independent and
+  orchestrate them from the entry file, as this example does.
+</p>
+
+<h2 id="project">Integrated Project</h2>
+
+<p>
+  <code>examples/project/</code> combines a manifest, modules, structures,
+  <code>Result</code> with <code>?</code>, standard-library calls, file I/O, and
+  a test file. Run it from the project directory:
+</p>
+
+<pre class="output"><code>cd examples/project
+turch run src/main.turch
+turch test src/expense_test.turch</code></pre>
+
+<p>Verified output of the program:</p>
+
+<pre class="output"><code>food: 12.50
+travel: 43.00
+food: 8.00
+---
+entries: 3
+total: 63.50
+wrote data/summary.txt
+Ok(0)</code></pre>
+
+<p>Verified output of the tests:</p>
+
+<pre class="output"><code>PASS: test_parse_valid
+PASS: test_parse_missing_field
+PASS: test_parse_bad_amount
+PASS: test_total
+PASS: test_money_format
+5 passed, 0 failed</code></pre>
+
+<h2 id="cli-utility">Command-Line Utility</h2>
+
+<p>
+  Reads a path from <code>system.args()</code>, loads the file, and counts
+  non-empty lines and words. Run it with the bundled sample:
+</p>
+
+{{example:wordcount}}
+
+<pre class="output"><code>$ turch run examples/wordcount.turch examples/wordcount-sample.txt
+lines: 3
+words: 19</code></pre>
+
+<p class="note">
+  <span class="note-title">Known limitation</span>
+  A missing file prints an error but the process still exits 0: TURCH programs
+  cannot set their exit code yet.
+</p>
+
+<h2 id="packages">Multi-Package Project</h2>
+
+<p>
+  Two local packages: <code>app</code> declares a path dependency on
+  <code>helper</code> in its manifest and imports it by name. Run it from
+  <code>examples/packages/app</code>.
+</p>
+
+<pre class="output"><code>// app/turch.pkg
+name = app
+version = 0.1.0
+dependency helper = ../helper ^1.0
+
+// app/main.turch
+import helper
+
+print(helper.greet("turch"))
+print(helper.double(21))</code></pre>
+
+<pre class="output"><code>$ turch run main.turch
+Hello from helper, turch!
+42
+$ turch deps --check
+Dependencies are up to date.</code></pre>
+
+<h2 id="json-processing">JSON Processing</h2>
+
+<p>
+  Reads JSON text, lists its keys, converts typed values, measures an array, and
+  pretty-prints a map.
+</p>
+
+{{example:json-report}}
+
+<p>Output:</p>
+
+<pre class="output"><code>keys: project, stars
+stars: 5
+project: turch
+array length: 3
+{
+  "license": "MIT",
+  "project": "turch"
+}
+Ok(0)</code></pre>
+
+<h2 id="more">Smaller verified fragments</h2>
+
+<p>
+  The documentation also includes shorter programs verified by the test suite:
+  <a href="language-tour.html#types">types</a>,
+  <a href="language-tour.html#operators">operators</a>,
+  <a href="language-tour.html#strings">strings</a>,
+  <a href="language-tour.html#scope">scope</a>,
+  and <a href="language-tour.html#errors">error handling</a>.
+</p>

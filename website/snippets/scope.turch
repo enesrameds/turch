@@ -1,0 +1,8 @@
+let message = "outer"
+
+if true {
+    let message = "inner"
+    print(message)
+}
+
+print(message)

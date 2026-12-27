@@ -1,0 +1,19 @@
+[package]
+name = "turch-lab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The lab is deliberately a separate crate so experiments never enter the
+# production build. It depends on the TURCH library by path.
+[dependencies]
+turch = { path = ".." }
+
+[[bin]]
+name = "lab-bench"
+path = "src/bin/lab_bench.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

@@ -1,0 +1,3 @@
+name = app
+version = 0.1.0
+dependency helper = ../helper ^1.0

@@ -1,0 +1,27 @@
+// Enums with payloads, exhaustive matching, and guards.
+enum Shape {
+    Circle(Int),
+    Rect(Int, Int),
+    Empty,
+}
+fn area(shape: Shape) -> Int {
+    return match shape {
+        Circle(radius) => 3 * radius * radius,
+        Rect(width, height) => width * height,
+        Empty => 0,
+    }
+}
+fn kind(shape: Shape) -> String {
+    return match shape {
+        Circle(radius) if radius > 10 => "large circle",
+        Circle(_) => "small circle",
+        Rect(width, height) if width == height => "square",
+        Rect(_, _) => "rectangle",
+        Empty => "empty",
+    }
+}
+let shapes = [Shape.Circle(2), Shape.Rect(3, 4), Shape.Rect(5, 5), Shape.Empty]
+for i in 0..4 {
+    print(kind(shapes[i]))
+    print(area(shapes[i]))
+}

@@ -1,0 +1,19 @@
+// Functions, parameters, returns, and bounded recursion.
+fn factorial(n: Int) -> Int {
+    if n <= 1 {
+        return 1
+    }
+    return n * factorial(n - 1)
+}
+fn max(a: Int, b: Int) -> Int {
+    if a > b {
+        return a
+    }
+    return b
+}
+fn greet(name: String) -> String {
+    return "Hello, " + name
+}
+print(greet("TURCH"))
+print(factorial(6))
+print(max(17, 42))

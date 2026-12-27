@@ -1,0 +1,19 @@
+enum Command {
+    Move(Int, Int),
+    Stop,
+}
+
+fn weight(command: Command) -> Int {
+    return match command {
+        Move(x, y) if x > y => x,
+        Move(x, y) => y,
+        Stop => 0,
+    }
+}
+
+print(weight(Command.Move(5, 2)))
+print(weight(Command.Move(2, 5)))
+print(weight(Command.Stop))
+// expect: 5
+// expect: 5
+// expect: 0

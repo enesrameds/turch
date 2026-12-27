@@ -1,0 +1,36 @@
+// A small calculator that demonstrates functions, strings, and conditions.
+// TURCH 0.1.0-beta has no input API, so the operands are set here.
+fn calculate(op: String, left: Int, right: Int) -> Int {
+    if op == "add" {
+        return left + right
+    } else {
+        if op == "subtract" {
+            return left - right
+        } else {
+            if op == "multiply" {
+                return left * right
+            } else {
+                if op == "divide" {
+                    if right == 0 {
+                        print("Cannot divide by zero")
+                        return 0
+                    }
+                    return left / right
+                } else {
+                    print("Unknown operation: " + op)
+                    return 0
+                }
+            }
+        }
+    }
+}
+let a = 18
+let b = 6
+print("add:")
+print(calculate("add", a, b))
+print("subtract:")
+print(calculate("subtract", a, b))
+print("multiply:")
+print(calculate("multiply", a, b))
+print("divide:")
+print(calculate("divide", a, b))

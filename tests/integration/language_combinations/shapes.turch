@@ -1,0 +1,33 @@
+trait Shape {
+    fn area(self) -> Int
+}
+
+struct Circle {
+    radius: Int,
+}
+
+struct Square {
+    side: Int,
+}
+
+impl Shape for Circle {
+    fn area(self) -> Int {
+        return 3 * self.radius * self.radius
+    }
+}
+
+impl Shape for Square {
+    fn area(self) -> Int {
+        return self.side * self.side
+    }
+}
+
+fn circle_area(radius: Int) -> Int {
+    let circle = Circle { radius: radius }
+    return circle.area()
+}
+
+fn square_area(side: Int) -> Int {
+    let square = Square { side: side }
+    return square.area()
+}

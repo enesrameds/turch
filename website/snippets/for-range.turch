@@ -1,0 +1,7 @@
+let total = 0
+
+for number in 1..6 {
+    total = total + number
+}
+
+print(total)

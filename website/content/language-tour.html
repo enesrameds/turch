@@ -1,0 +1,526 @@
+<p class="note">
+  <span class="note-title">Scope of this tour</span>
+  This page only covers behavior implemented in TURCH 0.2.0-beta. Features that
+  are planned but unavailable are labeled clearly and are never presented as
+  working.
+</p>
+
+<h2 id="variables">Variables</h2>
+
+<p>
+  Declare a variable with <code>let</code>. A type annotation is optional when
+  the initializer makes the type unambiguous. The type is fixed at declaration
+  time.
+</p>
+
+{{code:types}}
+
+<p>
+  The inferred type and the annotated type must match exactly. TURCH does not
+  convert between <code>Int</code> and <code>Float</code> implicitly.
+</p>
+
+<pre class="output"><code>let count: Int = 17
+let ratio: Float = 17.0
+let label: String = "seventeen"
+let ready: Bool = true
+let nothing: Void = print("side effect")   // error[E0205]</code></pre>
+
+<h3 id="reassignment">Reassignment</h3>
+
+<p>
+  Assign to an existing variable with <code>=</code>. The new value must have
+  the same type as the original binding. Assignment to an undeclared name is a
+  static error.
+</p>
+
+<pre class="output"><code>let score = 10
+score = score + 5
+print(score)      // 15
+
+score = "high"    // error[E0206]: cannot assign String to Int</code></pre>
+
+<p>
+  There is no <code>const</code>, <code>var</code>, or mutability keyword.
+  Every <code>let</code> binding may be reassigned within its scope.
+</p>
+
+<h2 id="enums">Enums and pattern matching</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  Enums are nominal sum types. Variants may be bare or carry payloads, written
+  <code>Enum.Variant(value)</code>, and <code>match</code> inspects them.
+  Matches must be exhaustive: cover every variant or end with <code>_</code>.
+</p>
+
+{{code:enums}}
+
+<p>
+  A repeated variant or any arm after <code>_</code> is reported as unreachable
+  (<code>E0232</code>). A missing variant is <code>E0231</code>. Match works on
+  enums, structures, tuples, <code>Result</code>, and <code>Option</code>;
+  patterns can bind payloads, destructure structures and tuples, and use
+  guards (<code>Pattern if condition =&gt; ...</code>). Match arms must produce
+  the same value type. Enum values support equality and printing as
+  <code>Status.Success</code>.
+</p>
+
+<h2 id="conversions">Explicit conversions</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  The <code>as</code> operator converts between <code>Int</code>,
+  <code>Float</code>, <code>String</code>, and <code>Bool</code>. There are no
+  implicit conversions; <code>let x: Float = 17</code> is still an error.
+</p>
+
+{{code:conversions}}
+
+<p>
+  Float-to-Int conversion truncates toward zero. String-to-number conversion
+  parses the whole string and reports <code>E0330</code> on failure. String
+  values convert to <code>Bool</code> only when they are exactly
+  <code>"true"</code> or <code>"false"</code>. Numeric values convert to
+  <code>Bool</code> as “non-zero”; booleans convert to <code>1</code>/<code>0</code>
+  or <code>1.0</code>/<code>0.0</code>. Structures and collections cannot be
+  converted.
+</p>
+
+<h2 id="types">Types</h2>
+
+<table>
+  <thead>
+    <tr><th>Type</th><th>Representation in the beta</th><th>Typical literals</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Int</code></td><td>Signed 64-bit integer (<code>i64</code>)</td><td><code>0</code>, <code>42</code>, <code>-7</code></td></tr>
+    <tr><td><code>Float</code></td><td>IEEE-754 double precision (<code>f64</code>)</td><td><code>2.5</code>, <code>1.0</code></td></tr>
+    <tr><td><code>String</code></td><td>Owned UTF-8 string</td><td><code>"hello"</code></td></tr>
+    <tr><td><code>Bool</code></td><td><code>true</code> or <code>false</code></td><td><code>true</code>, <code>false</code></td></tr>
+    <tr><td><code>Void</code></td><td>No value; used for functions and <code>print</code></td><td>No literal</td></tr>
+    <tr><td><code>[T]</code></td><td>Array of <code>T</code> (fixed size, reference-backed)</td><td><code>[1, 2, 3]</code></td></tr>
+    <tr><td><code>(A, B)</code></td><td>Fixed tuple</td><td><code>("Enes", 17)</code></td></tr>
+    <tr><td><code>Map[K, V]</code></td><td>Keyed map; keys are <code>Int</code>, <code>String</code>, or <code>Bool</code></td><td><code>Map["a": 1]</code></td></tr>
+    <tr><td><code>Result[T, E]</code></td><td>Success or failure</td><td><code>Ok(1)</code>, <code>Err("bad")</code></td></tr>
+    <tr><td><code>Option[T]</code></td><td>Present or absent</td><td><code>Some(1)</code>, <code>None</code></td></tr>
+    <tr><td><code>Name</code></td><td>A declared structure (nominal record)</td><td><code>Point { x: 1, y: 2 }</code></td></tr>
+    <tr><td><code>Enum</code></td><td>A declared enum (nominal sum type)</td><td><code>Shape.Circle(2)</code></td></tr>
+    <tr><td><code>fn(A) -&gt; R</code></td><td>Function value</td><td><code>fn(x: Int) -&gt; Int { return x }</code></td></tr>
+  </tbody>
+</table>
+
+<p>
+  Arrays, tuples, maps, structures, enums, <code>Result[T, E]</code>, and
+  <code>Option[T]</code> are supported. There is no character type, no byte
+  type, and no nullable type.
+</p>
+
+<h2 id="operators">Operators</h2>
+
+{{code:operators}}
+
+<p>
+  Both operands of an arithmetic or comparison operator must have the same
+  type. Mixing <code>Int</code> and <code>Float</code> is an error even when
+  the conversion looks lossless.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Operator</th><th>Accepted operands</th><th>Result</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>+</code></td><td><code>Int</code>, <code>Float</code>, or <code>String</code> pairs</td><td>Same type</td></tr>
+    <tr><td><code>-</code> <code>*</code> <code>/</code></td><td>Two <code>Int</code> or two <code>Float</code></td><td>Same type</td></tr>
+    <tr><td><code>%</code></td><td>Two <code>Int</code></td><td><code>Int</code></td></tr>
+    <tr><td><code>==</code> <code>!=</code></td><td>Two values of the same type</td><td><code>Bool</code></td></tr>
+    <tr><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td><code>Int</code>, <code>Float</code>, or <code>String</code> pairs</td><td><code>Bool</code></td></tr>
+    <tr><td><code>&amp;&amp;</code> <code>||</code></td><td>Two <code>Bool</code></td><td><code>Bool</code></td></tr>
+    <tr><td><code>!</code></td><td>One <code>Bool</code></td><td><code>Bool</code></td></tr>
+    <tr><td>Unary <code>-</code></td><td><code>Int</code> or <code>Float</code></td><td>Same type</td></tr>
+  </tbody>
+</table>
+
+<p>
+  <code>&amp;&amp;</code> and <code>||</code> short-circuit. The right operand
+  is not evaluated when the left operand decides the result.
+</p>
+
+{{code:short-circuit}}
+
+<h2 id="strings">Strings and comments</h2>
+
+<p>
+  Strings are double-quoted and support five escapes: <code>\n</code>,
+  <code>\r</code>, <code>\t</code>, <code>\\</code>, and <code>\"</code>.
+  Adjacent string concatenation uses <code>+</code>. There is no string
+  interpolation or index syntax; use the <code>string</code> module
+  (<code>char_at</code>, <code>chars</code>, <code>split</code>, ...) for
+  character-level work.
+</p>
+
+{{code:strings}}
+
+<p>Line comments start with <code>//</code>. Block comments use <code>/* */</code> and may nest.</p>
+
+{{code:comments}}
+
+<h2 id="functions">Functions</h2>
+
+<p>
+  Functions are declared at the top level with <code>fn</code>. Every
+  parameter needs a type and every function needs a declared return type after
+  <code>-&gt;</code>. Use <code>Void</code> when nothing is returned.
+</p>
+
+{{example:functions}}
+
+<p>
+  Functions may call functions declared later in the file. Named functions may
+  not read top-level variables; values must be passed as parameters. Closure
+  expressions provide captured values, and function values can be stored and
+  passed. There are no default parameters or variadic parameters. Methods come
+  from trait implementations (<code>impl Trait for Struct</code>), not from free
+  functions.
+</p>
+
+<pre class="output"><code>let tax = 20
+
+fn total(price: Int) -> Int {
+    return price + tax   // error[E0201]: undefined variable `tax`
+}</code></pre>
+
+<h3 id="return">Return values and paths</h3>
+
+<p>
+  A non-<code>Void</code> function must return a value on every path the checker
+  can prove. An <code>if</code>/<code>else</code> where both branches return is
+  accepted. A loop is never considered to guarantee a return.
+</p>
+
+{{code:recursion}}
+
+<p class="note warning">
+  <span class="note-title">Bare return limitation</span>
+  <code>return</code> without a value is recognized only when the next token is
+  <code>}</code> or the end of the file. In a <code>Void</code> function, either
+  omit <code>return</code> entirely or place a bare <code>return</code> as the
+  last statement of a block. A bare <code>return</code> followed by another
+  statement is parsed as `return &lt;that expression&gt;`.
+</p>
+
+<h2 id="conditions">Conditions</h2>
+
+<p>
+  Conditions must be <code>Bool</code>. There is no truthiness: integers,
+  strings, and other types are rejected. Braces are always required.
+  <code>else if</code> chains are supported.
+</p>
+
+{{example:conditions}}
+
+<h2 id="loops">Loops</h2>
+
+<p>
+  <code>for</code> iterates over an exclusive integer range
+  (<code>start..end</code>). The start and end expressions are evaluated once,
+  before the first iteration. <code>while</code> repeats while its condition is
+  <code>true</code>. Inside either loop, <code>break</code> exits and
+  <code>continue</code> moves to the next iteration.
+</p>
+
+{{code:for-range}}
+
+{{code:while}}
+
+<p>
+  There is no inclusive range syntax, no iterator protocol for custom types,
+  and no <code>loop</code> keyword. <code>for element in collection</code> binds
+  array elements, uniform tuple elements, or map keys. Ranges are values only
+  in the <code>for</code> header; they cannot be stored or passed to functions.
+</p>
+
+<h2 id="generics">Generics and traits</h2>
+
+<pre class="output"><code>struct Box[T] {
+    value: T,
+}
+
+trait Show {
+    fn show(self) -&gt; String
+}
+
+struct Label {
+    text: String,
+}
+
+impl Show for Label {
+    fn show(self) -&gt; String {
+        return "label(" + self.text + ")"
+    }
+}
+
+fn unwrap[T](box: Box[T]) -&gt; T {
+    return box.value
+}
+
+fn render[T: Show](value: T) -&gt; String {
+    return value.show()
+}
+
+let boxed = Box { value: 41 }
+print(unwrap(boxed) + 1)
+print(render(Label { text: "hi" }))</code></pre>
+
+<p>Output:</p>
+
+<pre class="output"><code>42
+label(hi)</code></pre>
+
+<p>
+  Type parameters are written in brackets after the name
+  (<code>struct Box[T]</code>, <code>fn unwrap[T](...)</code>) and may carry
+  bounds such as <code>T: Show</code> or <code>T: Show + Scale</code>. A trait
+  declares methods that take <code>self</code>; an <code>impl Trait for Type</code>
+  block provides them, and <code>value.method()</code> dispatches statically.
+  Structures may be generic (<code>Box[Int]</code>), and associated types
+  (<code>type Item</code> in a trait, <code>type Item = Int</code> in an impl)
+  are supported. Explicit type arguments at a call site
+  (<code>unwrap[Int](boxed)</code>) are not supported.
+</p>
+
+<p>
+  A trait method may have a default body. An implementation can then omit it:
+</p>
+
+<pre class="output"><code>trait T {
+    fn value(self) -> Int {
+        return 1
+    }
+}
+struct S { n: Int }
+impl T for S {}
+print(S { n: 5 }.value())   // 1</code></pre>
+
+<p>
+  An implementation may also target a structure without a trait. Its functions
+  are associated functions, called on the type:
+</p>
+
+<pre class="output"><code>struct Counter { n: Int }
+impl Counter {
+    fn new(n: Int) -> Counter {
+        return Counter { n: n }
+    }
+}
+print(Counter.new(3).n)   // 3</code></pre>
+
+<p>
+  A trait may also declare associated functions without <code>self</code>, and
+  they are called on the type:
+</p>
+
+<pre class="output"><code>trait Factory {
+    fn make() -> Int
+}
+struct Thing { n: Int }
+impl Factory for Thing {
+    fn make() -> Int {
+        return 7
+    }
+}
+print(Thing.make())   // 7</code></pre>
+
+<p>
+  The special type <code>Self</code> names the implementing type inside a
+  trait, in return and parameter position:
+</p>
+
+<pre class="output"><code>trait Cloneable {
+    fn duplicate(self) -> Self
+}
+struct S { n: Int }
+impl Cloneable for S {
+    fn duplicate(self) -> S {
+        return S { n: self.n }
+    }
+}
+print(S { n: 2 }.duplicate().n)   // 2</code></pre>
+
+<p>
+  An <code>impl</code> block cannot name a generic instance
+  (<code>impl Box[Int]</code> is a parse error). Use generic functions such as
+  <code>fn unwrap[T](box: Box[T]) -&gt; T</code> instead.
+</p>
+
+<h2 id="scope">Scope and shadowing</h2>
+
+<p>
+  Each function call and each block gets a fresh scope. Inner declarations may
+  shadow outer names; the outer binding is restored when the block ends.
+  Redeclaring a name in the <em>same</em> scope is an error.
+</p>
+
+{{code:scope}}
+
+<h2 id="printing">Printing</h2>
+
+<p>
+  <code>print</code> is the only built-in function. It accepts exactly one
+  argument, writes its rendered value followed by a newline to standard output,
+  and returns <code>Void</code>. Strings print without quotes; booleans print
+  as <code>true</code>/<code>false</code>; integral floats print with one
+  decimal place.
+</p>
+
+<pre class="output"><code>print("text")   // text
+print(42)       // 42
+print(2.5)      // 2.5
+print(2.0)      // 2.0
+print(true)     // true</code></pre>
+
+<h2 id="stdlib">Standard library</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  TURCH ships a built-in library: <code>math</code>, <code>string</code>,
+  <code>collections</code>, <code>io</code>, <code>time</code>,
+  <code>system</code>, <code>path</code>, <code>testing</code>,
+  <code>json</code>, <code>error</code>, and <code>net</code> (URL helpers
+  only). Import them by name; no files are loaded for these modules.
+</p>
+
+{{code:stdlib}}
+
+<p>
+  All functions are listed in the <a href="language-reference.html#stdlib">language
+  reference</a>. <code>io.read_file</code> and <code>io.write_file</code> return
+  <code>Result</code> values instead of aborting. There is no network I/O: the
+  <code>net</code> module only parses and formats URLs.
+</p>
+
+<h2 id="modules">Modules and imports</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  <code>import name</code> loads <code>name.turch</code> from the importing
+  file's directory. Imported top-level functions are exposed as
+  <code>name.function(...)</code>. Use <code>import name as alias</code> for a
+  shorter or disambiguated qualifier.
+</p>
+
+<pre class="output"><code>// helper.turch
+fn double(x: Int) -&gt; Int { return x * 2 }
+
+// main.turch
+import helper
+print(helper.double(21))</code></pre>
+
+<p>
+  Top-level functions in a module are exported under its qualifier; calls must
+  use <code>name.function(...)</code>. Module bodies are checked but their
+  top-level statements are not executed. Circular imports produce
+  <code>E0240</code>, missing files produce <code>E0241</code>, and a module that
+  imports other modules is resolved transitively. Packages declared in a
+  <code>turch.pkg</code> manifest can also supply modules by name. There are no
+  remote packages or visibility keywords yet.
+</p>
+
+<h2 id="closures">Closures and function values</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  Functions are values. A closure expression
+  <code>fn(a: Int) -&gt; Int { ... }</code> captures variables from its defining
+  scope, and a function type is written <code>fn(Int) -&gt; Int</code>.
+</p>
+
+{{code:closures}}
+
+<p>
+  Closures may be stored, passed to functions, and returned. Scalar captured
+  values are copied when the closure is created, so later assignment to the
+  outer binding is not observed. Structures, arrays, tuples, and maps are shared
+  reference-counted values, so mutations through a captured reference are
+  visible. Named functions may also be used as values. Nested named functions
+  are still rejected; use a closure expression instead. A closure body cannot
+  <code>break</code> or <code>continue</code> out of an enclosing loop.
+</p>
+
+<h2 id="errors">Error handling</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  TURCH has no exceptions. Recoverable failures use
+  <code>Result[T, E]</code>, with <code>Ok(value)</code> and <code>Err(error)</code>
+  constructors. The postfix <code>?</code> operator unwraps an
+  <code>Ok</code> or returns the <code>Err</code> from the enclosing function.
+</p>
+
+{{code:result}}
+
+<p>
+  <code>Ok</code> and <code>Err</code> require the enclosing function to declare
+  a <code>Result[T, E]</code> return type. <code>?</code> is allowed only as the
+  direct value of <code>let</code>, an assignment, or <code>return</code>, and
+  the error type must match the function's error type. A mismatched or nested
+  <code>?</code> is <code>E0238</code>. Non-Result runtime failures still abort
+  the program with an <code>E03xx</code> diagnostic; they are not converted to
+  <code>Err</code> automatically.
+</p>
+
+<p>Check preconditions to avoid non-recoverable failures:</p>
+
+{{code:division}}
+
+<h2 id="structs">Structures</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  Structures are nominal records with named, typed fields. Declare them at the
+  top level, construct them with <code>Name { field: value, ... }</code>, and read
+  or write fields with <code>.</code>. Commas between fields are required.
+</p>
+
+{{code:structures}}
+
+<p>
+  The checker reports unknown fields (<code>E0224</code>), missing fields
+  (<code>E0225</code>), duplicate fields (<code>E0221</code>), and field type
+  mismatches (<code>E0202</code>). Structures may nest. Inside the beta
+  interpreter a structure value is reference-backed: assigning one copies the
+  reference, so a field write is visible through every alias. There is no
+  explicit reference or borrow syntax. Structures may be generic
+  (<code>struct Box[T] { value: T }</code>, used as <code>Box[Int]</code>); see
+  <a href="#generics">Generics and traits</a>.
+</p>
+
+<h2 id="collections">Collections</h2>
+
+<p class="note">
+  <span class="note-title">Implemented</span>
+  Arrays <code>[a, b]</code>, tuples <code>(a, b)</code>, and maps
+  <code>Map[key: value]</code> are supported. Arrays and tuples are indexed with
+  <code>[i]</code>; tuple elements can also be read with <code>.0</code>. Map
+  keys must be <code>Int</code>, <code>String</code>, or <code>Bool</code>.
+  Collection element assignment uses the same index syntax as a normal target.
+</p>
+
+{{code:collections}}
+
+<p>
+  Array indices are checked at runtime and an out-of-bounds access produces
+  <code>E0320</code>. Tuple indices must be integer literals and are checked at
+  compile time (<code>E0229</code>). Empty collections require a type annotation,
+  for example <code>let values: [Int] = []</code> or
+  <code>let table: Map[String, Int] = Map[]</code>.
+</p>
+
+<h2 id="next">Where to go next</h2>
+
+<ul>
+  <li><a href="language-reference.html">Language Reference</a> — exact grammar and rules.</li>
+  <li><a href="examples.html">Examples</a> — runnable programs with output.</li>
+  <li><a href="roadmap.html">Roadmap</a> — what comes after the beta.</li>
+</ul>

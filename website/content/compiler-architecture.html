@@ -1,0 +1,334 @@
+<p class="note">
+  <span class="note-title">Implementation status</span>
+  TURCH 0.2.0-beta (current source tree, prepared not published) is a single Rust crate with no third-party dependencies. The
+  frontend and interpreter pipeline described here is fully implemented. The
+  bytecode VM, native output, and WebAssembly are experimental
+  prototypes, covered in their own sections below.
+</p>
+
+<h2 id="pipeline">Pipeline</h2>
+
+<pre class="output"><code>source text (.turch)
+      │
+      ▼
+   lexer.rs          tokens + source spans
+      │
+      ▼
+   parser.rs         AST (ast.rs)
+      │
+      ▼
+   checker.rs        static type and scope validation
+      │
+      ▼
+ interpreter.rs      tree-walking execution
+      │
+      ▼
+ standard output / runtime diagnostics</code></pre>
+
+<p>
+  Compilation never proceeds past an error. The lexer returns either a complete token vector or
+  a lexical diagnostic. The parser recovers at statement boundaries and can
+  report several syntax diagnostics (capped at 20). The checker accumulates
+  semantic diagnostics so several independent mistakes can be reported
+  together. Execution begins only after the checker succeeds.
+</p>
+
+<h2 id="modules">Modules</h2>
+
+<table>
+  <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td><code>src/lib.rs</code></td><td>Public <code>compile</code>, <code>check_source</code>, and <code>run_source</code> entry points; module wiring.</td></tr>
+    <tr><td><code>src/token.rs</code></td><td><code>Span</code>, <code>TokenKind</code>, and <code>Token</code> definitions.</td></tr>
+    <tr><td><code>src/lexer.rs</code></td><td>Hand-written scanner for literals, keywords, comments, and operators.</td></tr>
+    <tr><td><code>src/ast.rs</code></td><td>Structured program, declaration, statement, and expression nodes.</td></tr>
+    <tr><td><code>src/parser.rs</code></td><td>Recursive-descent parser with explicit precedence levels.</td></tr>
+    <tr><td><code>src/types.rs</code></td><td>The closed built-in type set and type predicates.</td></tr>
+    <tr><td><code>src/checker.rs</code></td><td>Signature collection, scope resolution, type rules, and return-path analysis.</td></tr>
+    <tr><td><code>src/interpreter.rs</code></td><td>Tree-walking evaluator, runtime environments, values, and checked operations.</td></tr>
+    <tr><td><code>src/diagnostics.rs</code></td><td>Diagnostic data and the terminal renderer with source snippets.</td></tr>
+    <tr><td><code>src/cli.rs</code></td><td>Argument handling, file loading, exit codes, and output routing.</td></tr>
+    <tr><td><code>src/main.rs</code></td><td>Thin binary entry point that exits with the CLI status.</td></tr>
+    <tr><td><code>src/vm.rs</code></td><td>Stack bytecode compiler, validator, and virtual machine for the scalar subset.</td></tr>
+    <tr><td><code>src/ir.rs</code></td><td>CFG-based intermediate representation prototype with constant folding, reachability analysis, and C/WASM emission.</td></tr>
+    <tr><td><code>src/backend.rs</code></td><td>Engine capability matrix printed by <code>turch backends</code>.</td></tr>
+    <tr><td><code>src/pretty.rs</code></td><td>Canonical AST printer (round-trip and idempotence tested).</td></tr>
+    <tr><td><code>src/lint.rs</code></td><td>Static warnings: unreachable statement, constant condition, empty block.</td></tr>
+    <tr><td><code>src/repl.rs</code></td><td>Interactive session with multi-line input and <code>:env</code>/<code>:reset</code>.</td></tr>
+    <tr><td><code>src/lsp.rs</code></td><td>Language Server Protocol subset: diagnostics, hover, definition, symbols, completion.</td></tr>
+    <tr><td><code>src/package.rs</code></td><td><code>turch.pkg</code> manifest, version constraints, workspace members, dependency resolution, and lock files.</td></tr>
+    <tr><td><code>src/debug.rs</code></td><td>Interactive debugger used by <code>turch debug</code>.</td></tr>
+    <tr><td><code>src/docgen.rs</code></td><td>Markdown API documentation from declarations and <code>///</code> comments.</td></tr>
+    <tr><td><code>src/polyglot/</code></td><td>Embedded-TURCH scanning, extraction, source maps, and host adapters (see the polyglot documents).</td></tr>
+  </tbody>
+</table>
+
+<h2 id="lexer">Lexer</h2>
+
+<p>
+  The lexer is a byte-indexed scanner over a UTF-8 <code>&amp;str</code>. Each
+  token carries a byte-offset <code>Span</code>. Newlines are consumed as
+  whitespace; they are not tokens. Strings are decoded during lexing, so the
+  AST stores their value rather than their raw source. Block comments track
+  nesting depth.
+</p>
+
+<p>
+  The scanner distinguishes <code>1..10</code> (integer, range operator,
+  integer) from a float by looking ahead when it encounters a
+  <code>.</code>. Numeric literals are parsed into <code>i64</code> or
+  <code>f64</code> immediately, so out-of-range integers fail at lex time
+  rather than producing a wrapped value.
+</p>
+
+<h2 id="parser">Parser</h2>
+
+<p>
+  The parser is recursive descent with one function per precedence level.
+  Binary operators are parsed by looping at each level, producing
+  left-associative trees. Unary operators recurse to the right. Calls and
+  parenthesized expressions are primary expressions.
+</p>
+
+<p>
+  The parser reports reserved or unsupported constructs with a targeted
+  diagnostic rather than a misleading syntax error. Semicolons, for example, are
+  recognized by the lexer and rejected by the parser with an explanation. Deeply
+  nested expressions, blocks, and type expressions stop at 32 levels
+  (<code>E0106</code>) instead of recursing until the native stack overflows.
+</p>
+
+<p>
+  <code>parse</code> itself stops at the first error, but the program loader uses
+  <code>parse_recovering</code>, which synchronizes at statement boundaries and
+  reports several independent syntax errors (capped at 20). A recovered
+  program is never executed if any diagnostic was produced.
+</p>
+
+<h2 id="ast">AST</h2>
+
+<p>
+  The AST is a plain ownership tree. Nodes carry source spans for diagnostics.
+  The top level is a <code>Program</code> containing <code>Item</code> values:
+  imports, structures, enums, functions, traits, impls, type aliases, or
+  statements.
+</p>
+
+<pre class="output"><code>Program
+├── Item::Import / Struct / Enum / Function / Trait / Impl / TypeAlias
+└── Item::Statement(Stmt)
+    ├── Let / Assign
+    ├── If / While / For / ForEach
+    ├── Return / Break / Continue
+    └── Expr
+
+Expr
+├── literals: Int, Float, String, Bool
+├── Var
+├── Unary / Binary
+├── Call / MethodCall
+├── StructLiteral / EnumVariant / FieldAccess / Index
+├── Array / Tuple / Map
+├── Cast / Match / Try
+└── Closure</code></pre>
+
+<p>
+  There are no resolved-symbol or type annotations stored in the AST. The
+  checker recomputes types during validation and the interpreter stores values
+  at runtime. A future typed IR would make those results reusable by multiple
+  backends.
+</p>
+
+<h2 id="checker">Semantic analysis</h2>
+
+<p>
+  Checking happens in three phases:
+</p>
+
+<ol>
+  <li><strong>Structure collection.</strong> Top-level structures are registered with declared field types. Duplicate structures and fields, unknown field types, and <code>Void</code> fields are reported here.</li>
+  <li><strong>Signature collection.</strong> Every top-level function is registered with its parameter types and return type. Duplicate names, duplicate parameters, unknown types, and <code>Void</code> parameters are reported here.</li>
+  <li><strong>Body checking.</strong> Each function body is checked in a fresh scope containing only its parameters. Top-level statements are checked separately in their own global scope. Local variables are tracked with a stack of scopes.</li>
+</ol>
+
+<p>
+  Type inference is deliberately local: an unannotated <code>let</code> takes
+  the type of its initializer. There is no full Hindley–Milner inference, but
+  generic functions and structures do unify type parameters at call sites. The
+  checker validates operators, conditions, loop bounds, calls, assignments,
+  returns, structure fields, and collection element types. Empty arrays,
+  tuples, and maps take their type from an explicit annotation. The checker also
+  performs a conservative return-path analysis: a block guarantees a return if
+  it contains a <code>return</code>, or an <code>if</code>/<code>else</code>
+  whose two branches both guarantee one.
+</p>
+
+<p>
+  Functions do not see top-level variables. This is enforced by giving each
+  function body only its parameters and locals. It is a deliberate beta
+  simplification, not an accident of the environment implementation.
+</p>
+
+<h2 id="interpreter">Interpreter</h2>
+
+<p>
+  The interpreter is a tree-walking evaluator. It stores runtime values in an
+  <code>Environment</code>: a stack of <code>HashMap&lt;String, Value&gt;</code>
+  scopes. A function call swaps in a fresh environment, binds arguments, runs
+  the body, and restores the caller's environment. Loop bodies push a scope per
+  iteration in <code>for</code>; block statements push a scope on entry and pop
+  it on every exit path.
+</p>
+
+<p>
+  Control flow inside a block is represented by an internal
+  <code>Flow</code> enum: normal, return, break, or continue. This keeps loop
+  control and returns explicit instead of using sentinel values or panics.
+</p>
+
+<p>
+  <code>&amp;&amp;</code> and <code>||</code> are evaluated with short-circuit
+  logic before the general binary path. All integer operations use Rust's
+  <code>checked_*</code> methods. Division by zero is detected explicitly,
+  including float division by <code>0.0</code>. Function call depth is limited
+  to 32 (<code>E0303</code>) to protect the host stack, and parser/checker
+  nesting is limited to 32 levels.
+</p>
+
+<h2 id="memory">Memory model</h2>
+
+<p>
+  TURCH currently relies on Rust's ownership model. There is no TURCH
+  allocator, garbage collector, or unsafe code in the interpreter; composite
+  values are reference-counted with Rust's <code>Rc</code>.
+</p>
+
+<ul>
+  <li>Runtime values are scalars, structures, arrays, tuples, and maps. Structures and collections are reference-backed with <code>Rc&lt;RefCell&lt;_&gt;&gt;</code> so field and element assignment are visible through aliases.</li>
+  <li>Variables clone their <code>Value</code>; scalar strings are copied, while composite values share their backing storage.</li>
+  <li>Environments own their bindings and are dropped when a block or call exits.</li>
+  <li>No value outlives the interpreter call that produced it.</li>
+</ul>
+
+<p>
+  This is memory-safe and simple, but it is not an automatic memory management
+  system designed for TURCH. It is Rust's compile-time ownership applied to an
+  interpreter. String cloning can be wasteful, and long-lived shared data would
+  need a different representation. Tracing GC, generational GC, region-based
+  management, and custom allocators are research topics, not implemented
+  features.
+</p>
+
+<h2 id="diagnostics">Diagnostics</h2>
+
+<p>
+  A <code>Diagnostic</code> holds a stable code, message, optional span,
+  optional help line, and notes. It may also carry related locations and a
+  structured suggestion, both rendered when present. Rendering derives the line
+  and column from the original source at display time; spans never carry
+  fabricated positions. The renderer prints a gutter, the source line, and a
+  caret range. If a diagnostic has no span, no source location is printed.
+</p>
+
+<h2 id="why">Design decisions and alternatives</h2>
+
+<table>
+  <thead><tr><th>Decision</th><th>Reason</th><th>Alternative kept for later</th></tr></thead>
+  <tbody>
+    <tr><td>Rust implementation</td><td>Memory safety without a GC, zero external dependencies, straightforward CLI distribution.</td><td>A self-hosted compiler once the language is larger.</td></tr>
+    <tr><td>Hand-written lexer and parser</td><td>Precise spans, tailored errors, no parser generator dependency.</td><td>Generated parsers if the grammar grows beyond manual maintenance.</td></tr>
+    <tr><td>Tree-walking interpreter</td><td>Fastest route to a correct, testable execution model.</td><td>Stack-based bytecode VM lowering the checked AST.</td></tr>
+    <tr><td>Closed static type set</td><td>Clear rules and useful errors before adding abstraction.</td><td>User-defined types, generics, and a formal type system.</td></tr>
+    <tr><td>No globals in functions</td><td>Simplifies environment handling and avoids implicit capture.</td><td>Modules and explicit global access rules.</td></tr>
+    <tr><td>Checked integer arithmetic</td><td>Prevents silent overflow in a beginner-facing language.</td><td>Configurable release-mode wrapping is not planned yet.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="vm">Bytecode VM</h2>
+
+<p class="note">
+  <span class="note-title">Experimental</span>
+  A separate stack-based VM compiles the checked AST into simple instructions
+  and executes them without replacing the tree-walking interpreter. It supports
+  the scalar core: literals, variables, arithmetic, comparisons, short-circuit
+  <code>&amp;&amp;</code>/<code>||</code>, conditions, loops, break/continue, and
+  named function calls. Composite values, closures, enums, <code>Result</code>,
+  standard-library or module imports, qualified calls, named functions used as
+  values, and variable shadowing in nested scopes report <code>E0400</code> at
+  compile time. Internal VM failures report <code>E0401</code>.
+</p>
+
+<p>
+  Use <code>turch build</code> to write a readable bytecode listing and
+  <code>turch run --vm</code> to execute through the VM. The VM and interpreter
+  are compared on identical workloads, but performance varies by workload and
+  build, so the measured numbers live in
+  <code>TURCH_BENCHMARK_REPORT.md</code> instead of this prose. The interpreter
+  remains the complete semantic reference.
+</p>
+
+<h2 id="polyglot">Polyglot: TURCH inside host files</h2>
+
+<p>
+  The <code>polyglot</code> subsystem (<code>src/polyglot/</code>) embeds TURCH
+  blocks in host-language source files. It is a separate layer: the TURCH
+  lexer, parser, checker, interpreter, and VM are unchanged.
+</p>
+
+<pre class="output"><code>host file --scan--&gt; blocks --extract--&gt; TURCH source --check--&gt; diagnostics
+     ^                                                              |
+     +--------------------- source map -----------------------------+</code></pre>
+
+<ul>
+  <li><strong>Markers.</strong> A host comment containing a directive
+  (<code>@turch</code> / <code>@endturch</code>) opens and closes a block. The
+  comment wrapper is configured per language, not assumed.</li>
+  <li><strong>Scanner.</strong> Line-oriented tracking of block comments and
+  multi-line strings (JavaScript template literals, Python triple quotes) so
+  marker-like text inside a string is not a marker. It is not a host parser.</li>
+  <li><strong>Extractor.</strong> Copies block lines with exact host byte
+  ranges, parses bridge directives (<code>@import name: Type</code>,
+  <code>@export name</code>), and reports <code>E0501</code>-<code>E0507</code>.</li>
+  <li><strong>Source map.</strong> Generated offsets translate back to host
+  offsets, so TURCH errors render with host line and column numbers.</li>
+  <li><strong>Bridge IR.</strong> Records host imports and TURCH exports. Actual
+  value transfer and host execution are planned, not implemented.</li>
+</ul>
+
+<p>
+  All blocks in one file are assembled into a single TURCH program and share
+  one top-level scope. The host program itself is never executed by the TURCH
+  binary. Mixed TURCH/host syntax inside one block is the next phase; the
+  architecture is in <code>POLYGLOT_ARCHITECTURE.md</code>.
+</p>
+
+<h2 id="future">Future execution backends</h2>
+
+<p>
+  The frontend and interpreter are separated by the AST boundary. An IR
+  prototype (<code>src/ir.rs</code>) and a bytecode VM (<code>src/vm.rs</code>)
+  now sit beside the interpreter; the interpreter remains the semantic
+  reference.
+</p>
+
+<ul>
+  <li><strong>Bytecode VM (experimental).</strong> Move it onto the IR and add the missing features: lexical scope frames, composite values, module calls, and a constant pool.</li>
+  <li><strong>Native code (experimental).</strong> <code>turch native</code> emits C through the IR and calls gcc. A direct Cranelift or LLVM backend remains research; neither is a dependency today.</li>
+  <li><strong>WebAssembly (research).</strong> A validated prototype exists; a production target is still open.</li>
+</ul>
+
+<p>
+  The beta ships one complete interpreter; the VM and the native/WASM paths are
+  prototypes with documented subsets.
+</p>
+
+<h2 id="performance">Performance</h2>
+
+<p>
+  Performance is measured, not asserted. The repository contains reproducible
+  workloads under <code>benchmarks/</code> and records binary size, startup,
+  and execution time in <a href="roadmap.html#benchmarks">the roadmap</a> and
+  <code>TURCH_BENCHMARK_REPORT.md</code>. Tree-walking interpretation is slower
+  than compiled code by construction; the roadmap's Rust and Python rows are
+  context, not a parity claim.
+</p>

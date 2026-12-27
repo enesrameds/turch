@@ -1,0 +1,7 @@
+// Reproducible interpreter workload: one million loop iterations.
+// The output is a checksum, so the work cannot be optimized away.
+let total = 0
+for n in 0..1000000 {
+    total = total + n % 97
+}
+print(total)

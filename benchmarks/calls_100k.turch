@@ -1,0 +1,10 @@
+// Function-call workload used for the basic benchmark table.
+fn mix(a: Int, b: Int) -> Int {
+    return (a * 31 + b) % 1000003
+}
+
+let value = 1
+for n in 0..100000 {
+    value = mix(value, n)
+}
+print(value)

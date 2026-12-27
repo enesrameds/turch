@@ -1,0 +1,29 @@
+// Entry point. Run from the project directory:
+//   turch run src/main.turch
+import io
+import string
+import expense
+import money
+fn main() -> Result[Int, String] {
+    let text = io.read_file("data/expenses.jsonl")?
+    let lines = string.split(text, "\n")
+    let count = 0
+    let total = 0
+    for line in lines {
+        if line == "" {
+            continue
+        }
+        let parsed = expense.parse_expense(line)?
+        count = count + 1
+        total = total + parsed.amount
+        print(parsed.category + ": " + money.format(parsed.amount))
+    }
+    print("---")
+    print("entries: " + count as String)
+    print("total: " + money.format(total))
+    let summary = "entries=" + count as String + " total_cents=" + total as String + "\n"
+    let written = io.write_file("data/summary.txt", summary)?
+    print("wrote data/summary.txt")
+    return Ok(0)
+}
+print(main())

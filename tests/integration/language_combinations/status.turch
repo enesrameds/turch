@@ -1,0 +1,17 @@
+enum Status {
+    Active,
+    Paused,
+}
+
+fn from_code(code: Int) -> Result[Status, String] {
+    if code == 1 { return Ok(Status.Active) }
+    if code == 2 { return Ok(Status.Paused) }
+    return Err("unknown status")
+}
+
+fn label(status: Status) -> String {
+    return match status {
+        Active => "active",
+        Paused => "paused",
+    }
+}
