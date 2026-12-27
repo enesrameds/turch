@@ -2,8 +2,11 @@ use std::process::Command;
 
 #[test]
 fn readme_example_is_valid_turch() {
+    // Normalize line endings: a Windows checkout may convert README.md to
+    // CRLF, which would hide the "```turch\n" fence from the search below.
     let readme = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))
-        .expect("README should be readable");
+        .expect("README should be readable")
+        .replace("\r\n", "\n");
     let start = readme
         .find("```turch\n")
         .expect("README should contain a turch block")
