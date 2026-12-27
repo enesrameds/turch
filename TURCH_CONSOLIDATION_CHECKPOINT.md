@@ -12,7 +12,7 @@ Ecosystem and Lab missions are unified).
 | `cargo test --manifest-path lab/Cargo.toml` | **66 passed, 0 failed** (5 ignored) |
 | `cargo fmt` | clean (run this session) |
 | Version | `0.2.0-beta` in `Cargo.toml`/`LANGUAGE_VERSION`, **published 2026-12-28** (tag `v0.2.0-beta`); previous release `0.1.0-beta` (2026-11-30) |
-| CI | `.github/workflows/ci.yml` (Windows+Ubuntu, host toolchains, lab); **remote run 52183020196 green on all jobs** (2026-12-28); repo `github.com/enesrameds/turch` |
+| CI | `.github/workflows/ci.yml` (Windows+Ubuntu, host toolchains, lab); **green on all jobs** — master run 52183390549 and tag `v0.2.0-beta` run 52183414265 success (2026-12-28); repo `github.com/enesrameds/turch`, release `releases/tag/v0.2.0-beta` |
 | Git | `master` with no commits yet; everything untracked; no other branches or worktrees |
 
 ## Repository state
@@ -68,8 +68,13 @@ The current development state is documented in:
    remains the semantic reference and default engine. Suite: 788 passed.
 4. ~~Comment-preserving formatter~~ - DONE with caveat: comments preserved by
    the canonical printer; expression-internal comments may move to block end.
-5. ~~Establish CI~~ - DONE 2026-12-28: repo pushed, remote CI run
-   52183020196 green on all jobs (Windows, Ubuntu, host toolchains, lab).
+5. ~~Establish CI~~ - DONE 2026-12-28: repo pushed (user-authorized),
+   remote CI green on all jobs for both `master` and tag `v0.2.0-beta`;
+   release published at `releases/tag/v0.2.0-beta`. CI exposed and fixed:
+   native `.exe`/`.out` test paths, missing `tsc` on Windows runners,
+   `--strict false` for tsc on generated prelude, atomic native artifact
+   writes (parallel-build race on shared `turch_runtime.c`), CRLF-safe
+   README example test + `.gitattributes` LF pinning.
 6. Positional `--vm` flag regression (`vm_flag_is_positional`) - DONE
    2026-12-28 (test corrected to `check --vm <file>`; after-file `--vm` stays a
    program argument). Full suite then 787 passed, lab 66 passed.
