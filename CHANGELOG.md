@@ -384,5 +384,5 @@ cargo test
 cargo build --release
 ```
 
-All tests pass. See `IMPLEMENTATION_REPORT.md` for exact counts, measured
-benchmarks, and reproduction commands.
+All tests pass. Exact counts and measured benchmarks for this release are
+recorded in the release notes above.

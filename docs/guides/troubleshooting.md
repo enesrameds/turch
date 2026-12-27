@@ -99,6 +99,5 @@ documented in the formatting guide.
 
 - `turch help`, `turch <command>` with no arguments.
 - `docs/index.html` - language reference and diagnostic codes.
-- `TURCH_OVERNIGHT_ECOSYSTEM_AUDIT.md` - known ecosystem weaknesses with
-  evidence.
-- `COMPILER_LIMITATIONS.md` - language and backend limits.
+- `docs/COMPILER_LIMITATIONS.md` - language and backend limits.
+- `docs/TURCH_SECURITY_BOUNDARIES.md` - trust model and known weaknesses.

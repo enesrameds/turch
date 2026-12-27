@@ -18,7 +18,8 @@ examples, and the official documentation site (a single offline HTML file).
 > scalar bytecode VM, plus experimental native (IR to C to gcc) and WebAssembly
 > backends and a local package prototype (no network registry). Automatic
 > memory management remains future work. Everything documented as
-> implemented is tested; see `AUDIT_REPORT.md` and `SECURITY_REVIEW.md`.
+> implemented is tested; see `docs/TURCH_SECURITY_BOUNDARIES.md` and
+> `docs/COMPILER_LIMITATIONS.md`.
 
 ---
 
@@ -213,18 +214,20 @@ fails on violations. The browser demo has its own Node-based check script. The
 Rust test suite executes every documentation snippet and every example, and
 verifies that the generated site embeds the playground.
 
-## Audit documents
+## Documentation
 
-- `AUDIT_REPORT.md` — findings, evidence, fixes, and verification.
-- `SECURITY_REVIEW.md` — trust model and the explicit no-sandbox statement.
-- `COMPILER_LIMITATIONS.md` — what the language and tools do not do.
-- `BENCHMARK_REPORT.md` — measured execution, frontend, and artifact numbers.
-- `POLYGLOT_ARCHITECTURE.md` — embedded-TURCH subsystem design and layering.
-- `POLYGLOT_COMPATIBILITY.md` — per-language status matrix (scan is not integration).
-- `POLYGLOT_IMPLEMENTATION_PLAN.md` — phased plan for mixed syntax and host adapters.
-- `POLYGLOT_TEST_REPORT.md` — what was actually executed and what remains untested.
-- `IMPLEMENTATION_REPORT.md` — the original implementation report, kept for
-  comparison with the independent audit.
+Public specification and design documents live under `docs/`:
+
+- `docs/TURCH_LANGUAGE_SPECIFICATION.md` - language semantics and rules.
+- `docs/COMPILER_LIMITATIONS.md` - what the language and tools do not do.
+- `docs/TURCH_SECURITY_BOUNDARIES.md` - trust model and the explicit
+  no-sandbox statement.
+- `docs/TURCH_VM_COMPATIBILITY.md` - VM support matrix and measured
+  interpreter-vs-VM performance.
+- `docs/TURCH_BYTECODE_SPECIFICATION.md` - bytecode instruction set (slot-based).
+- `docs/POLYGLOT_ARCHITECTURE.md` - embedded-TURCH subsystem design and layering.
+- `docs/POLYGLOT_COMPATIBILITY.md` - per-language status notes (scan is not integration).
+- `docs/guides/` - task-oriented Markdown guides.
 
 ## Development
 
@@ -239,26 +242,24 @@ All four must pass. The project currently has zero external Rust dependencies.
 
 ## Measured baseline
 
-Windows 11, Intel i5-13400F, Rust 1.100.0, release profile (LTO, one codegen
-unit, stripped). Seven process runs per case, median reported. Re-measured for
-the 0.2 audit:
+Windows 11 (AMD64), release profile (LTO, one codegen unit, stripped).
+Median of seven process runs per case, measured 2026-12-28 with
+`benchmarks/run_bench.py`, after the slot-based VM locals rewrite:
 
 | Workload | Interpreter | Experimental VM |
 | --- | ---: | ---: |
-| Empty program (startup included) | 23.6 ms | 22.2 ms |
-| `loop_1m` (1,000,000 iterations) | 245.6 ms | 462.7 ms |
-| `calls_100k` (100,000 function calls) | 153.1 ms | 134.0 ms |
+| Empty program (startup included) | 30.7 ms | 30.5 ms |
+| `loop_1m` (1,000,000 iterations) | 258.1 ms | 102.1 ms |
+| `calls_100k` (100,000 function calls) | 98.4 ms | 68.6 ms |
+| `fib_25` (recursive fib, depth 25) | 148.9 ms | 141.8 ms |
 
 | Measurement | Value |
 | --- | --- |
-| Release binary | 1,162,752 bytes |
-| `turch check` on 10,000 flat statements | 33.5 ms |
-| Source directories (`src/`, `tests/`, `website/`, `examples/`, `benchmarks/`, `polyglot/`, `research/`) | 748,878 bytes |
-| Generated documentation site | 396,121 bytes |
+| `turch check` on 10,000 flat statements | 40.5 ms |
 
-The VM is slower on the loop workload and faster on the call workload in this
-build. Both results are published without spin; the interpreter remains the
-complete reference. See `BENCHMARK_REPORT.md` for methodology and context.
+The VM is now faster than the interpreter on these workloads; the
+interpreter remains the complete semantic reference. Reproduce anytime
+with `python benchmarks/run_bench.py` (requires a release build).
 
 ## Memory model
 
@@ -266,7 +267,7 @@ TURCH has no garbage collector. Scalar values and environments are owned Rust
 values; structures, arrays, tuples, maps, and closures use `Rc<RefCell<...>>`
 with reference counting. Reference cycles therefore leak. This is memory safety
 via Rust ownership inside the interpreter, not language-level automatic memory
-management. See `COMPILER_LIMITATIONS.md`.
+management. See `docs/COMPILER_LIMITATIONS.md`.
 
 ## Roadmap
 

@@ -32,10 +32,12 @@ fn lab_can_check_and_reject_invalid_source() {
 }
 
 #[test]
-fn lab_can_read_both_agent_progress_files() {
-    // Coordination check: both handoff documents are readable from the tree.
+fn lab_can_read_public_root_documents() {
+    // Readability check: the public root documents are readable from the tree.
+    // (Internal phase-progress documents were moved out of the public repo in
+    // the 2026-12-28 open-source cleanup.)
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    for name in ["TURCH_100_PHASE_PROGRESS.md", "TURCH_ECOSYSTEM_PROGRESS.md"] {
+    for name in ["README.md", "CHANGELOG.md"] {
         let path = root.join(name);
         let text = std::fs::read_to_string(&path)
             .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()));

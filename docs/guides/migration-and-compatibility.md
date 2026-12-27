@@ -75,7 +75,7 @@ specification) and the language reference in `docs/index.html`.
 - [ ] `CHANGELOG.md` has an Unreleased section.
 - [ ] The language reference matches the code (especially modules and the
       standard-library table).
-- [ ] Known limitations are still listed in `COMPILER_LIMITATIONS.md`.
+- [ ] Known limitations are still listed in `docs/COMPILER_LIMITATIONS.md`.
 
 ## Related
 

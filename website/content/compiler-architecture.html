@@ -262,8 +262,8 @@ Expr
   Use <code>turch build</code> to write a readable bytecode listing and
   <code>turch run --vm</code> to execute through the VM. The VM and interpreter
   are compared on identical workloads, but performance varies by workload and
-  build, so the measured numbers live in
-  <code>TURCH_BENCHMARK_REPORT.md</code> instead of this prose. The interpreter
+  build, so the measured numbers are reproduced with
+  <code>benchmarks/run_bench.py</code> instead of being asserted in prose. The interpreter
   remains the complete semantic reference.
 </p>
 
@@ -328,7 +328,7 @@ Expr
   Performance is measured, not asserted. The repository contains reproducible
   workloads under <code>benchmarks/</code> and records binary size, startup,
   and execution time in <a href="roadmap.html#benchmarks">the roadmap</a> and
-  <code>TURCH_BENCHMARK_REPORT.md</code>. Tree-walking interpretation is slower
+  the VM compatibility document under <code>docs/</code>. Tree-walking interpretation is slower
   than compiled code by construction; the roadmap's Rust and Python rows are
   context, not a parity claim.
 </p>

@@ -6,3 +6,28 @@ Thumbs.db
 # Benchmark comparison binaries
 benchmarks/*.exe
 
+# Internal development reports moved out of the public repository
+# (2026-12-28 OSS cleanup; local copies live in the sibling
+# turch-internal-archive/ directory, outside this repo). Root-anchored so
+# public documentation under docs/ is unaffected.
+/*PHASE*.md
+/*_REPORT.md
+/*_PROGRESS.md
+/*FINDINGS.md
+/*AUDIT*.md
+/*CHECKPOINT.md
+/*INTEGRATION*.md
+/*_REQUESTS.md
+/*TEST_LOG.md
+/TURCH_LAB_*.md
+/TURCH_ECOSYSTEM_*.md
+/TURCH_OVERNIGHT_*.md
+/TURCH_MULTI_AGENT_INTEGRATION.md
+/TURCH_DOCUMENTATION_INDEX.md
+/AUDIT_REPORT.md
+/BENCHMARK_REPORT.md
+/IMPLEMENTATION_REPORT.md
+/SECURITY_REVIEW.md
+/RELEASE_HISTORY_AUDIT.md
+/OVERNIGHT_PROGRESS.md
+
