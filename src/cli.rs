@@ -1040,10 +1040,14 @@ fn type_check_typescript(path: &Path, line_map: &[Option<usize>], display_path: 
             "--moduleResolution",
             "nodenext",
             "--skipLibCheck",
-            // The generated prelude uses implicit-any locals/params; newer
-            // tsc versions enable strict checks by default and would reject
-            // TURCH's own generated code. Host type errors (TS2322 etc.)
-            // are still reported.
+            // The generated prelude is TURCH-internal machinery written
+            // without strict annotations (implicit-any locals/params, catch
+            // variables accessed via `.message`); newer tsc versions enable
+            // strict checks by default and would reject TURCH's own
+            // generated code. Host type errors (TS2322 etc.) are still
+            // reported.
+            "--strict",
+            "false",
             "--noImplicitAny",
             "false",
         ])
