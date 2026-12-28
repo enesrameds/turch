@@ -309,17 +309,39 @@ function renderFooter() {
     <div class="footer-inner">
       <div class="footer-identity">
         <span class="brand-symbol small" aria-hidden="true">T</span>
-        <span><strong>TURCH</strong> ${version}</span>
-        <span class="footer-separator" aria-hidden="true">/</span>
-        <span>One language. Every possibility.</span>
+        <span class="footer-brand-text">
+          <strong>TURCH</strong> ${version}
+          <span class="footer-tagline">One language. Multiple possibilities.</span>
+        </span>
       </div>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="#getting-started">Documentation</a>
-        <a href="#roadmap">Roadmap</a>
-        <a href="#changelog">Changelog</a>
-        <a href="#contributing">Contributing</a>
+      <nav class="footer-col" aria-label="Language">
+        <span class="footer-col-title">Language</span>
+        <a href="#language-tour">Language Tour</a>
+        <a href="#language-reference">Language Reference</a>
+        <a href="#compiler-architecture--polyglot">Polyglot</a>
       </nav>
-      <p class="footer-note">MIT licensed. Built with Rust. This site is a single offline HTML file.</p>
+      <nav class="footer-col" aria-label="Documentation">
+        <span class="footer-col-title">Documentation</span>
+        <a href="#getting-started">Getting Started</a>
+        <a href="#compiler-architecture">Compiler Architecture</a>
+        <a href="#cli">CLI Reference</a>
+      </nav>
+      <nav class="footer-col" aria-label="Ecosystem">
+        <span class="footer-col-title">Ecosystem</span>
+        <a href="#examples">Examples</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#roadmap--benchmarks">Benchmarks</a>
+      </nav>
+      <nav class="footer-col" aria-label="Project">
+        <span class="footer-col-title">Project</span>
+        <a href="#contributing">Contributing</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#home--try">Browser demo</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>MIT licensed. Built with Rust. This site is a single offline HTML file.</span>
+      <span>TURCH is not a sandbox and is not production-ready.</span>
     </div>
   </footer>`;
 }

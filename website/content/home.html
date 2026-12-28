@@ -114,6 +114,82 @@
 </section>
 
 <section class="home-section">
+  <p class="eyebrow">Architecture</p>
+  <h2 id="architecture">From source to execution.</h2>
+  <p class="section-lede">
+    One frontend, several engines. TURCH compiles the whole program before
+    anything runs — and every engine after the checker is measured against
+    the interpreter.
+  </p>
+  <figure class="diagram-wrap reveal-diagram">
+  <svg viewBox="0 0 880 330" role="img" aria-label="TURCH pipeline diagram: source files flow through lexer, parser, and checker into the interpreter, the experimental bytecode VM, and the experimental IR native and WebAssembly backends. JavaScript, TypeScript, and Python hosts connect through the polyglot bridge to the interpreter.">
+    <title>TURCH execution pipeline</title>
+    <defs>
+      <marker id="arr-home" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" class="diag-arrowfill"></path>
+      </marker>
+    </defs>
+    <g class="diag-node">
+      <rect x="16" y="34" width="132" height="52" rx="8"></rect>
+      <text x="82" y="57" text-anchor="middle" class="diag-title">Source</text>
+      <text x="82" y="74" text-anchor="middle" class="diag-sub">.turch files</text>
+    </g>
+    <g class="diag-node">
+      <rect x="196" y="34" width="132" height="52" rx="8"></rect>
+      <text x="262" y="57" text-anchor="middle" class="diag-title">Lexer</text>
+      <text x="262" y="74" text-anchor="middle" class="diag-sub">tokens + spans</text>
+    </g>
+    <g class="diag-node">
+      <rect x="376" y="34" width="132" height="52" rx="8"></rect>
+      <text x="442" y="57" text-anchor="middle" class="diag-title">Parser</text>
+      <text x="442" y="74" text-anchor="middle" class="diag-sub">AST</text>
+    </g>
+    <g class="diag-node diag-node-accent">
+      <rect x="556" y="34" width="308" height="52" rx="8"></rect>
+      <text x="710" y="57" text-anchor="middle" class="diag-title">Checker</text>
+      <text x="710" y="74" text-anchor="middle" class="diag-sub">types · scope · traits · modules</text>
+    </g>
+    <path class="flow-line" d="M148 60 H188" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M328 60 H368" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M508 60 H548" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M710 86 V120 H240 V142" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M710 86 V120 H440 V142" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M710 86 V142" marker-end="url(#arr-home)"></path>
+    <g class="diag-node">
+      <rect x="150" y="150" width="180" height="58" rx="8"></rect>
+      <text x="240" y="176" text-anchor="middle" class="diag-title">Interpreter</text>
+      <text x="240" y="194" text-anchor="middle" class="diag-sub">semantic reference</text>
+    </g>
+    <g class="diag-node">
+      <rect x="350" y="150" width="180" height="58" rx="8"></rect>
+      <text x="440" y="176" text-anchor="middle" class="diag-title">Bytecode VM</text>
+      <text x="440" y="194" text-anchor="middle" class="diag-sub">experimental · validated</text>
+    </g>
+    <g class="diag-node">
+      <rect x="550" y="150" width="200" height="58" rx="8"></rect>
+      <text x="650" y="176" text-anchor="middle" class="diag-title">IR → Native / WASM</text>
+      <text x="650" y="194" text-anchor="middle" class="diag-sub">experimental · scalar subset</text>
+    </g>
+    <g class="diag-node">
+      <rect x="150" y="256" width="180" height="52" rx="8"></rect>
+      <text x="240" y="279" text-anchor="middle" class="diag-title">JS · TS · Python hosts</text>
+      <text x="240" y="296" text-anchor="middle" class="diag-sub">embedded TURCH blocks</text>
+    </g>
+    <g class="diag-node">
+      <rect x="350" y="256" width="180" height="52" rx="8"></rect>
+      <text x="440" y="279" text-anchor="middle" class="diag-title">Polyglot bridge</text>
+      <text x="440" y="296" text-anchor="middle" class="diag-sub">callbacks · shared refs</text>
+    </g>
+    <path class="flow-line" d="M330 282 H342" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M440 256 V216" marker-end="url(#arr-home)"></path>
+    <path class="flow-line" d="M330 282 H308 V216" marker-end="url(#arr-home)"></path>
+  </svg>
+  <figcaption>Frontend first, engines second: execution begins only after the checker succeeds. The interpreter is the reference every other engine is measured against.</figcaption>
+</figure>
+  <p><a href="compiler-architecture.html">Read the compiler architecture</a></p>
+</section>
+
+<section class="home-section">
   <div class="split-section">
     <div class="split-copy">
       <p class="eyebrow">Installation</p>

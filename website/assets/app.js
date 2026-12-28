@@ -779,6 +779,27 @@
     });
   })();
 
+  // Benchmark bars animate once when scrolled into view (CSS-capability
+  // guarded; without JS the bars render at full width from inline style).
+  (() => {
+    const viz = document.querySelector(".bench-viz");
+    if (!viz) return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            viz.classList.add("is-visible");
+            observer.disconnect();
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(viz);
+  })();
+
   // Initial route -------------------------------------------------------
 
   route({ initial: true });

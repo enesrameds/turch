@@ -135,13 +135,37 @@
 
 <figure class="bench-viz" aria-label="Interpreter versus VM benchmark bars, measured 2026-12-28">
   <figcaption>Interpreter vs VM — median of 7 release runs, 2026-12-28 (<code>benchmarks/run_bench.py</code>). Absolute times vary with machine load; ratios are the signal.</figcaption>
-  <div class="bench-row"><span class="bench-label">loop_1m · interpreter</span><span class="bench-track"><span class="bench-bar bar-interp" style="width:100%"></span></span><span class="bench-value">258.1 ms</span></div>
-  <div class="bench-row"><span class="bench-label">loop_1m · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="width:39.6%"></span></span><span class="bench-value">102.1 ms</span></div>
-  <div class="bench-row"><span class="bench-label">calls_100k · interpreter</span><span class="bench-track"><span class="bench-bar bar-interp" style="width:38.1%"></span></span><span class="bench-value">98.4 ms</span></div>
-  <div class="bench-row"><span class="bench-label">calls_100k · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="width:26.6%"></span></span><span class="bench-value">68.6 ms</span></div>
-  <div class="bench-row"><span class="bench-label">fib_25 · interpreter</span><span class="bench-track"><span class="bench-bar bar-interp" style="width:57.7%"></span></span><span class="bench-value">148.9 ms</span></div>
-  <div class="bench-row"><span class="bench-label">fib_25 · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="width:54.9%"></span></span><span class="bench-value">141.8 ms</span></div>
+  <div class="bench-row"><span class="bench-label">loop_1m · interpreter</span><span class="bench-track"><span class="bench-bar bar-interp" style="--w:100%;width:100%"></span></span><span class="bench-value">258.1 ms</span></div>
+  <div class="bench-row"><span class="bench-label">loop_1m · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="--w:39.6%;width:39.6%"></span></span><span class="bench-value">102.1 ms</span></div>
+  <div class="bench-row"><span class="bench-label">calls_100k · interpreter</span><span class="bench-track"><span class="bench-bar bar-interp" style="--w:38.1%;width:38.1%"></span></span><span class="bench-value">98.4 ms</span></div>
+  <div class="bench-row"><span class="bench-label">calls_100k · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="--w:26.6%;width:26.6%"></span></span><span class="bench-value">68.6 ms</span></div>
+  <div class="bench-row"><span class="bench-label">fib_25 · interpreter</span><span class="bench-track"><span class="bench-bar bar-interp" style="--w:57.7%;width:57.7%"></span></span><span class="bench-value">148.9 ms</span></div>
+  <div class="bench-row"><span class="bench-label">fib_25 · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="--w:54.9%;width:54.9%"></span></span><span class="bench-value">141.8 ms</span></div>
 </figure>
+
+<details class="bench-details">
+  <summary>How to reproduce these numbers</summary>
+  <p>
+    Build release (<code>cargo build --release</code>), then run
+    <code>python benchmarks/run_bench.py</code>. Each workload runs seven
+    times end-to-end (process startup included, output discarded) and the
+    median is reported. Absolute times vary with machine load; compare
+    ratios from a single session, ideally alternating engines.
+  </p>
+</details>
+
+<details class="bench-details">
+  <summary>Interpreter versus VM — what the bars mean</summary>
+  <p>
+    The interpreter is the semantic reference and covers the whole language.
+    The VM executes a validated scalar subset with slot-based locals;
+    anything outside that subset is rejected with <code>E0400</code> before
+    execution instead of diverging. On the workloads above the VM is faster
+    where startup and dispatch dominate (loops, calls) and at parity on
+    recursive fib_25. Native and WebAssembly outputs are experimental
+    scalar-subset prototypes and are not benchmarked here.
+  </p>
+</details>
 
 <h3 id="environment">Baseline environment (2026-11-30)</h3>
 

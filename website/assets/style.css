@@ -2249,3 +2249,198 @@ pre.output {
 .bench-viz {
   box-shadow: inset 0 1px 0 var(--card-highlight);
 }
+
+/* ---- 10^33 transformation: signature diagrams, footer, motion ---- */
+
+.diagram-wrap {
+  margin: 26px 0;
+  padding: 18px 18px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background:
+    radial-gradient(420px 200px at 85% 0%, var(--glow-red), transparent 65%),
+    radial-gradient(460px 220px at 8% 100%, var(--glow-blue), transparent 65%),
+    var(--surface);
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+  overflow-x: auto;
+}
+
+.diagram-wrap svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+.diagram-wrap figcaption {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  padding-top: 10px;
+}
+
+.diag-node rect {
+  fill: var(--code-bg);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.diag-node-accent rect {
+  stroke: var(--accent);
+}
+
+.diag-title {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.diag-sub {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.diag-arrowfill {
+  fill: var(--text-faint);
+}
+
+.flow-line {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-line {
+    animation: flow-dash 1.1s linear infinite;
+  }
+
+  .bench-viz.is-visible .bench-bar {
+    animation: bench-grow 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+@keyframes bench-grow {
+  from {
+    width: 0;
+  }
+}
+
+.bench-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 0 16px;
+  margin: 10px 0;
+}
+
+.bench-details summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bench-details summary:hover {
+  color: var(--accent-hover);
+}
+
+.bench-details p {
+  margin-top: 0;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.footer-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footer-tagline {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-col-title {
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.footer-col a {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.footer-col a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+  padding-top: 18px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Theme switching: surfaces cross-fade instead of snapping. */
+body,
+.code-block,
+.platform-card,
+.example-card,
+.bench-viz,
+.diagram-wrap,
+.footer-col a {
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
