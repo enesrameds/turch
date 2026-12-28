@@ -339,7 +339,7 @@
   function refreshToc() {
     queued = false;
     if (tocTargets.length === 0) return;
-    const offset = 96;
+    const offset = 124;
     let current = tocTargets[0];
     for (const item of tocTargets) {
       if (item.target.getBoundingClientRect().top <= offset) current = item;

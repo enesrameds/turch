@@ -34,6 +34,7 @@
   --glow-red: rgba(229, 72, 77, 0.34);
   --glow-blue: rgba(47, 111, 237, 0.3);
   --grid-line: rgba(255, 255, 255, 0.05);
+  --card-highlight: rgba(255, 255, 255, 0.06);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", "SFMono-Regular",
@@ -77,6 +78,7 @@
   --glow-red: rgba(229, 72, 77, 0.13);
   --glow-blue: rgba(47, 111, 237, 0.12);
   --grid-line: rgba(20, 24, 30, 0.055);
+  --card-highlight: rgba(255, 255, 255, 0.85);
 }
 
 @media (prefers-color-scheme: light) {
@@ -113,6 +115,7 @@
   --glow-red: rgba(229, 72, 77, 0.13);
   --glow-blue: rgba(47, 111, 237, 0.12);
   --grid-line: rgba(20, 24, 30, 0.055);
+  --card-highlight: rgba(255, 255, 255, 0.85);
   }
 }
 
@@ -2185,4 +2188,64 @@ pre.output {
 .pager-link:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow);
+}
+
+/* ---- Final polish: depth, hover, rhythm ---- */
+.code-block {
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+}
+
+.code-block pre {
+  line-height: 1.7;
+}
+
+.platform-card,
+.example-card {
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+}
+
+.platform-card:hover {
+  box-shadow:
+    inset 0 1px 0 var(--card-highlight),
+    var(--shadow);
+}
+
+.example-card {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.example-card:hover {
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--card-highlight),
+    var(--shadow);
+}
+
+.hero-aside {
+  width: min(100%, 680px);
+}
+
+.toc a {
+  transition: color 120ms ease;
+}
+
+.pager-link {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.pager-link:hover {
+  transform: translateY(-1px);
+}
+
+.prose h2 {
+  margin-top: 48px;
+}
+
+.bench-viz {
+  box-shadow: inset 0 1px 0 var(--card-highlight);
 }

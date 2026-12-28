@@ -118,8 +118,19 @@
   tree-walking interpreter; it is not expected to match compiled languages.
   Newer measurements are reproduced anytime with
   <code>benchmarks/run_bench.py</code> (current figures: <code>docs/TURCH_VM_COMPATIBILITY.md</code>);
-  treat the figures below as the dated
-  baseline.
+  treat the older tables below as the dated baseline; the current
+  measurements appear first.
+</p>
+
+<h3 id="current-measurements">Current measurements (2026-12-28)</h3>
+
+<p>
+  Measured on Windows 11 (AMD64), release profile, median of seven runs per
+  case with <code>benchmarks/run_bench.py</code>. The interpreter is the
+  semantic reference; the VM (slot-based locals) rejects unsupported
+  constructs with <code>E0400</code> instead of diverging. On these
+  workloads the VM is faster on loops and calls and at parity on fib_25;
+  absolute times vary with machine load, ratios are the signal.
 </p>
 
 <figure class="bench-viz" aria-label="Interpreter versus VM benchmark bars, measured 2026-12-28">
@@ -132,7 +143,7 @@
   <div class="bench-row"><span class="bench-label">fib_25 · VM</span><span class="bench-track"><span class="bench-bar bar-vm" style="width:54.9%"></span></span><span class="bench-value">141.8 ms</span></div>
 </figure>
 
-<h3 id="environment">Environment</h3>
+<h3 id="environment">Baseline environment (2026-11-30)</h3>
 
 <table>
   <tbody>
@@ -144,7 +155,7 @@
   </tbody>
 </table>
 
-<h3 id="results">Results</h3>
+<h3 id="results">Baseline results (2026-11-30)</h3>
 
 <table>
   <thead><tr><th>Workload</th><th>Median wall time</th><th>Notes</th></tr></thead>
