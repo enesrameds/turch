@@ -14,7 +14,7 @@ NO = rejected at VM compile time with `E0400`, never silently divergent.
 | --- | --- | --- |
 | Int/Float/String/Bool literals | YES | |
 | `Void` values | YES | |
-| Arithmetic `+ - * / %` | YES | Checked; overflow is `E0401` |
+| Arithmetic `+ - * / %` | YES | Checked; overflow is `E0302` (same as interpreter) |
 | String concatenation and comparison | YES | |
 | Comparisons and equality | YES | |
 | Unary `-`, `!` | YES | |
@@ -45,7 +45,7 @@ NO = rejected at VM compile time with `E0400`, never silently divergent.
 
 | Situation | Interpreter | VM |
 | --- | --- | --- |
-| Integer overflow | `E0302` | `E0401` (documented difference) |
+| Integer overflow | `E0302` | `E0302` |
 | Division by zero | `E0301` | `E0301` |
 | Unsupported construct | n/a | `E0400` at compile time |
 | Internal VM failure | n/a | `E0401` |

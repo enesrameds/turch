@@ -18,7 +18,8 @@ promise about the long-term design; section 14 lists the planned direction.
   `return`, `fn`, `struct`, `enum`, `match`, `import`, `as`, `true`, `false`.
 - Comments: `// line` and `/* block */` (block comments nest).
 - Semicolons are **not** part of the syntax (`E0105`).
-- Literals: integer (`42`), float (`2.5`), string (`"text"`), boolean
+- Literals: integer (`42`), float (`2.5`, `1e30`, `1.5e-3`; exponent part
+  optional), string (`"text"`), boolean
   (`true`/`false`).
 - String escapes: `\n`, `\r`, `\t`, `\\`, `\"`. No raw or multi-line strings.
 

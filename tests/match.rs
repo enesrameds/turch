@@ -53,8 +53,30 @@ fn missing_variants_are_named() {
         format!("{SHAPE}let shape = Shape.Empty\nmatch shape {{\n    Circle(r) => print(r),\n}}\n");
     let errors = check_source(&source).unwrap_err();
     assert_eq!(errors[0].code, "E0231");
-    assert!(errors[0].message.contains("Rect"));
-    assert!(errors[0].message.contains("Empty"));
+    assert!(errors[0].message.contains("Rect"), "{}", errors[0].message);
+    assert!(errors[0].message.contains("Empty"), "{}", errors[0].message);
+    // Regression: the covered variant must not be reported as missing
+    // (`seen` keys carry a `"{variant}:"` prefix, not the bare name).
+    assert!(
+        !errors[0].message.contains("Circle"),
+        "covered variant listed as missing: {}",
+        errors[0].message
+    );
+}
+
+#[test]
+fn missing_bare_variant_is_named_alone() {
+    // Bare payload-free variant patterns (`A => ...`) register in `seen`
+    // under the same `"{variant}:"` key shape as payload patterns.
+    let source = "enum E {\n    A,\n    B,\n}\nlet e = E.A\nmatch e {\n    A => print(1),\n}\n";
+    let errors = check_source(&source).unwrap_err();
+    assert_eq!(errors[0].code, "E0231");
+    assert!(errors[0].message.contains("`B`"), "{}", errors[0].message);
+    assert!(
+        !errors[0].message.contains("`A`"),
+        "covered bare variant listed as missing: {}",
+        errors[0].message
+    );
 }
 
 #[test]

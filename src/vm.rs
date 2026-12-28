@@ -688,7 +688,7 @@ impl<W: Write> Vm<'_, W> {
                         match value {
                             Value::Int(value) => {
                                 stack.push(Value::Int(value.checked_neg().ok_or_else(|| {
-                                    Self::error("VM integer overflow in unary `-`")
+                                    Self::runtime_error("E0302", "Integer overflow")
                                 })?))
                             }
                             Value::Float(value) => stack.push(Value::Float(-value)),
@@ -849,26 +849,26 @@ impl<W: Write> Vm<'_, W> {
         let result = match (op, &left, &right) {
             ("+", Value::Int(a), Value::Int(b)) => Value::Int(
                 a.checked_add(*b)
-                    .ok_or_else(|| Self::error("VM integer overflow"))?,
+                    .ok_or_else(|| Self::runtime_error("E0302", "Integer overflow"))?,
             ),
             ("-", Value::Int(a), Value::Int(b)) => Value::Int(
                 a.checked_sub(*b)
-                    .ok_or_else(|| Self::error("VM integer overflow"))?,
+                    .ok_or_else(|| Self::runtime_error("E0302", "Integer overflow"))?,
             ),
             ("*", Value::Int(a), Value::Int(b)) => Value::Int(
                 a.checked_mul(*b)
-                    .ok_or_else(|| Self::error("VM integer overflow"))?,
+                    .ok_or_else(|| Self::runtime_error("E0302", "Integer overflow"))?,
             ),
             ("/" | "%", Value::Int(_), Value::Int(0)) => {
                 return Err(Self::runtime_error("E0301", "Division by zero"));
             }
             ("/", Value::Int(a), Value::Int(b)) => Value::Int(
                 a.checked_div(*b)
-                    .ok_or_else(|| Self::error("VM integer overflow"))?,
+                    .ok_or_else(|| Self::runtime_error("E0302", "Integer overflow"))?,
             ),
             ("%", Value::Int(a), Value::Int(b)) => Value::Int(
                 a.checked_rem(*b)
-                    .ok_or_else(|| Self::error("VM integer overflow"))?,
+                    .ok_or_else(|| Self::runtime_error("E0302", "Integer overflow"))?,
             ),
             ("+", Value::Float(a), Value::Float(b)) => Value::Float(a + b),
             ("-", Value::Float(a), Value::Float(b)) => Value::Float(a - b),

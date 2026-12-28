@@ -70,9 +70,11 @@ impl<'a> Lexer<'a> {
     }
 
     fn peek_next(&self) -> Option<char> {
-        let mut chars = self.source[self.index..].chars();
-        chars.next()?;
-        chars.next()
+        self.peek_at(1)
+    }
+
+    fn peek_at(&self, offset: usize) -> Option<char> {
+        self.source[self.index..].chars().nth(offset)
     }
 
     fn advance(&mut self) -> Option<char> {
@@ -217,6 +219,32 @@ impl<'a> Lexer<'a> {
             }
             is_float = true;
             self.advance(); // dot
+            while matches!(self.peek(), Some(ch) if ch.is_ascii_digit()) {
+                self.advance();
+            }
+        }
+
+        // Exponent part (`1e30`, `1.5e-3`): previously a parse error, so
+        // accepting it is backward compatible. Skipped after a tuple-index
+        // dot (`t.0`) for the same reason as the fractional part above.
+        if matches!(self.peek(), Some('e' | 'E')) && !after_dot {
+            let mut lookahead = 1;
+            if matches!(self.peek_at(lookahead), Some('+' | '-')) {
+                lookahead += 1;
+            }
+            if !matches!(self.peek_at(lookahead), Some(ch) if ch.is_ascii_digit()) {
+                return Err(Diagnostic::new(
+                    "E0004",
+                    "Invalid float literal",
+                    Some(Span::new(start, self.index + 1)),
+                )
+                .with_help("Write at least one digit after the exponent marker."));
+            }
+            is_float = true;
+            self.advance(); // e/E
+            if matches!(self.peek(), Some('+' | '-')) {
+                self.advance();
+            }
             while matches!(self.peek(), Some(ch) if ch.is_ascii_digit()) {
                 self.advance();
             }

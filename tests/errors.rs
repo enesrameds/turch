@@ -108,10 +108,9 @@ fn vm_rejects_result_values_explicitly() {
 }
 
 #[test]
-fn vm_runtime_errors_use_the_vm_code() {
-    // Documented engine difference: the interpreter reports E0302 for
-    // integer overflow, the VM reports E0401.
+fn vm_overflow_uses_the_interpreter_code() {
+    // Parity (Phase 25/28): both engines report E0302 for integer overflow.
     let mut output = Vec::new();
     let errors = run_vm_source("let x = 9223372036854775807 + 1\n", &mut output).unwrap_err();
-    assert_eq!(errors[0].code, "E0401");
+    assert_eq!(errors[0].code, "E0302");
 }

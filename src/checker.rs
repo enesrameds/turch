@@ -3753,9 +3753,16 @@ impl Checker {
                         }
                     }
                 } else if covered < variants.len() {
+                    // `seen` keys are `"{variant}:{fields:?}"` (see the arm
+                    // handling above), so a bare variant name never matches
+                    // them directly; compare with the colon delimiter.
                     let missing: Vec<String> = variants
                         .keys()
-                        .filter(|variant| !seen.contains_key(*variant))
+                        .filter(|variant| {
+                            !seen
+                                .keys()
+                                .any(|key| key.starts_with(&format!("{variant}:")))
+                        })
                         .map(|variant| format!("`{variant}`"))
                         .collect();
                     self.diagnostics.push(

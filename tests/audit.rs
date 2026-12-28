@@ -64,13 +64,14 @@ fn vm_division_overflow_is_a_diagnostic_not_a_panic() {
     let bytecode = compile_vm(source).unwrap();
     let mut output = Vec::new();
     let errors = vm::run(&bytecode, &mut output).unwrap_err();
-    assert!(diag_codes(&errors).contains(&"E0401"));
+    // Phase 25/28 parity: VM overflow is E0302, same as the interpreter.
+    assert!(diag_codes(&errors).contains(&"E0302"));
 
     let source = "let m = -9223372036854775807 - 1\nprint(m % -1)\n";
     let bytecode = compile_vm(source).unwrap();
     let mut output = Vec::new();
     let errors = vm::run(&bytecode, &mut output).unwrap_err();
-    assert!(diag_codes(&errors).contains(&"E0401"));
+    assert!(diag_codes(&errors).contains(&"E0302"));
 }
 
 #[test]

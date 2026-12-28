@@ -9,6 +9,30 @@ fn both(source: &str) -> (String, String) {
 }
 
 #[test]
+fn vm_integer_overflow_uses_the_interpreter_code() {
+    // Phase 25/28 parity: interpreter overflow is E0302; the VM used to
+    // report E0401 for the same operations.
+    for source in [
+        "let a = 9223372036854775807\nprint(a + 1)\n",
+        "let a = -9223372036854775807 - 1\nprint(a - 1)\n",
+        "let a = 9223372036854775807\nprint(a * 2)\n",
+        "let a = -9223372036854775807 - 1\nprint(-a)\n",
+        "let a = -9223372036854775807 - 1\nprint(a / -1)\n",
+    ] {
+        let mut out = Vec::new();
+        let interp = run_source(source, &mut out).unwrap_err();
+        let mut out = Vec::new();
+        let vm = run_vm_source(source, &mut out).unwrap_err();
+        assert_eq!(interp[0].code, "E0302", "interpreter: {source}");
+        assert_eq!(vm[0].code, "E0302", "vm: {source}");
+        assert!(
+            vm[0].span.is_some(),
+            "vm overflow should carry a span: {source}"
+        );
+    }
+}
+
+#[test]
 fn dead_code_after_return_is_not_compiled() {
     let source = "fn f() -> Int {\n    return 1\n    print(\"dead\")\n}\nprint(f())\n";
     let tokens = turch::lexer::lex(source).unwrap();
@@ -70,7 +94,8 @@ fn folding_never_hides_runtime_errors() {
     assert!(turch::vm::disassemble(&bytecode).contains("Add"));
     let mut output = Vec::new();
     let errors = turch::run_vm_source(source, &mut output).unwrap_err();
-    assert_eq!(errors[0].code, "E0401");
+    // Phase 25/28: VM overflow now matches the interpreter code (E0302).
+    assert_eq!(errors[0].code, "E0302");
 
     let mut output = Vec::new();
     let errors = turch::run_vm_source("print(1 / 0)\n", &mut output).unwrap_err();

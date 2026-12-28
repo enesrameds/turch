@@ -9,9 +9,8 @@
 //!   unsupported (documented in `TURCH_VM_COMPATIBILITY.md`); it is recorded,
 //!   not a divergence.
 //! - If the interpreter succeeds, the VM must succeed with identical output.
-//! - If the interpreter fails, the VM must fail too. Error codes are compared
-//!   except for the documented `E0302` (interpreter overflow) vs `E0401` (VM)
-//!   split.
+//! - If the interpreter fails, the VM must fail too, with the same error
+//!   codes (Phase 25/28 removed the old E0302/E0401 overflow split).
 //! - Anything else is a divergence and fails the test.
 
 use turch::{run_source, run_vm_source};
@@ -36,13 +35,9 @@ fn is_explicit_rejection(codes: &[&'static str]) -> bool {
 }
 
 fn known_error_code_difference(interpreter: &[&'static str], vm: &[&'static str]) -> bool {
-    let normalize = |codes: &[&'static str]| -> Vec<&'static str> {
-        codes
-            .iter()
-            .map(|code| if *code == "E0401" { "E0302" } else { *code })
-            .collect()
-    };
-    normalize(interpreter) == normalize(vm)
+    // No documented code differences remain on executed paths (Phase 28):
+    // codes must match exactly.
+    interpreter == vm
 }
 
 fn run_case(case: &Case, report: &mut Report) {

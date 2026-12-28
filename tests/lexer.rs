@@ -51,6 +51,42 @@ fn invalid_numeric_literals() {
 }
 
 #[test]
+fn float_exponent_literals() {
+    // Phase 34: exponent notation (`1e30`, `1.5e-3`) was a parse error;
+    // accepting it is backward compatible.
+    assert_eq!(
+        kinds("1e30 1.5e-3 2E+2 0.5e0"),
+        vec![
+            TokenKind::Float(1e30),
+            TokenKind::Float(0.0015),
+            TokenKind::Float(200.0),
+            TokenKind::Float(0.5),
+        ]
+    );
+    // Malformed exponents and non-finite results are lexical errors.
+    assert_eq!(first_code("1e"), "E0004");
+    assert_eq!(first_code("1e+"), "E0004");
+    assert_eq!(first_code("1.5e"), "E0004");
+    // Out-of-range magnitudes follow the existing float-literal semantics
+    // (parse to infinity; consumers such as json.stringify reject them).
+    assert_eq!(kinds("1e999"), vec![TokenKind::Float(f64::INFINITY)]);
+    // Tuple indexing after a dot is unaffected by the exponent rule.
+    assert_eq!(
+        kinds("t.0"),
+        vec![
+            TokenKind::Identifier("t".to_owned()),
+            TokenKind::Dot,
+            TokenKind::Int(0),
+        ]
+    );
+    // Ranges still lex as Int DotDot Int.
+    assert_eq!(
+        kinds("1..3"),
+        vec![TokenKind::Int(1), TokenKind::DotDot, TokenKind::Int(3)]
+    );
+}
+
+#[test]
 fn string_escapes() {
     assert_eq!(
         kinds(r#""a\nb\tc\\d\"e""#),

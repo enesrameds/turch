@@ -183,15 +183,14 @@ fn error_propagation_is_consistent_and_located() {
         let rendered = errors[0].render("case.turch", source);
         assert!(rendered.contains("error["));
     }
-    // The documented VM/interpreter code split for overflow remains visible
-    // rather than silently normalized.
+    // Parity (Phase 25/28): overflow is E0302 in both engines.
     let mut output = Vec::new();
     let interpreter =
         turch::run_source("print(9223372036854775807 + 1)\n", &mut output).unwrap_err();
     assert_eq!(interpreter[0].code, "E0302");
     let mut output = Vec::new();
     let vm = turch::run_vm_source("print(9223372036854775807 + 1)\n", &mut output).unwrap_err();
-    assert_eq!(vm[0].code, "E0401");
+    assert_eq!(vm[0].code, "E0302");
 }
 
 #[test]

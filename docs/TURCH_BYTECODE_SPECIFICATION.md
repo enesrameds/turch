@@ -38,7 +38,7 @@ Chunk { name: String, params: Vec<String>, code: Vec<Op> }
 | `Add` | | 2 -> 1 | | Int+Int (checked), Float+Float, String+String |
 | `Subtract` | | 2 -> 1 | | |
 | `Multiply` | | 2 -> 1 | | |
-| `Divide` | | 2 -> 1 | | Division by zero is `E0301`; overflow `E0401` |
+| `Divide` | | 2 -> 1 | | Division by zero is `E0301`; overflow `E0302` |
 | `Remainder` | | 2 -> 1 | | |
 | `Equal` | | 2 -> 1 | | Structural equality |
 | `NotEqual` | | 2 -> 1 | | |
@@ -79,7 +79,7 @@ Before execution `vm::validate` performs abstract interpretation over the CFG:
 | Code | Meaning |
 | --- | --- |
 | `E0400` | Unsupported construct (compile time) or invalid bytecode (validation) |
-| `E0401` | Internal VM failure (type confusion that the checker should prevent, overflow) |
+| `E0401` | Internal VM failure (type confusion that the checker should prevent) |
 | `E0301` | Division by zero (shared with the interpreter) |
 
 ## 6. Versioning
