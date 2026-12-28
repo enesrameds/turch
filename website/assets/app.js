@@ -31,7 +31,9 @@
   }
 
   function effectiveTheme() {
-    return root.getAttribute("data-theme") || (darkQuery.matches ? "dark" : "light");
+    // Dark-first default (see the inline head script in build.mjs);
+    // a stored explicit choice always wins over this fallback.
+    return root.getAttribute("data-theme") || "dark";
   }
 
   function syncThemeControl() {
@@ -40,7 +42,7 @@
     themeToggle.setAttribute("aria-label", `Use ${next} theme`);
     themeToggle.setAttribute("title", `Use ${next} theme`);
     if (themeColor) {
-      themeColor.setAttribute("content", effectiveTheme() === "dark" ? "#0f1012" : "#fbfbfa");
+      themeColor.setAttribute("content", effectiveTheme() === "dark" ? "#060708" : "#fbfbfa");
     }
   }
 
@@ -209,7 +211,7 @@
 
   function highlightTurch(code) {
     const pattern =
-      /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|(->|\.\.|==|!=|<=|>=|&&|\|\||[+\-*/%=<>!])/g;
+      /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|(->|\.\.|==|!=|<=|>=|&&|\|\||[+\-*/%=<>!])/g;
     let output = "";
     let lastIndex = 0;
     let match;
@@ -229,6 +231,7 @@
         if (keywords.has(identifier)) className = "tok-keyword";
         else if (types.has(identifier)) className = "tok-type";
         else if (identifier === "print") className = "tok-builtin";
+        else if (code[match.index + token.length] === "(") className = "tok-function";
         output += className
           ? `<span class="${className}">${escapeHtml(token)}</span>`
           : escapeHtml(token);

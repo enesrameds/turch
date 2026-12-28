@@ -461,9 +461,9 @@ function renderDocument(renderedContent) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeHtml(pages[0].description)}">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fbfbfa">
+  <meta name="theme-color" content="#060708">
   <meta name="turch-version" content="${version}">
-  <title>TURCH — One language. Every possibility.</title>
+  <title>TURCH — One language. Multiple possibilities.</title>
   <link rel="icon" href="${favicon}" type="image/svg+xml">
   <script>
     (function () {
@@ -471,6 +471,9 @@ function renderDocument(renderedContent) {
         var theme = localStorage.getItem("turch-theme");
         if (theme === "light" || theme === "dark") {
           document.documentElement.setAttribute("data-theme", theme);
+        } else {
+          // Dark-first default; an explicit stored choice always wins.
+          document.documentElement.setAttribute("data-theme", "dark");
         }
       } catch (_) {}
     })();

@@ -1,4 +1,50 @@
+/* TURCH design tokens. Dark-first: :root carries the dark palette;
+   the light palette applies via [data-theme="light"] or a light
+   system preference when no explicit dark choice is stored. */
 :root {
+  color-scheme: dark;
+  --bg: #060708;
+  --bg-subtle: #0a0c0f;
+  --surface: #0d1014;
+  --text: #f2f3f5;
+  --text-muted: #9aa3ad;
+  --text-faint: #69727e;
+  --border: #1d2129;
+  --border-strong: #2e3440;
+  --accent: #8ca8ff;
+  --accent-hover: #b3c4ff;
+  --accent-soft: #16213d;
+  --code-bg: #0a0c10;
+  --code-header: #12151b;
+  --inline-code: #171b21;
+  --selection: #571c26;
+  --header-bg: #060708;
+  --scrollbar-track: #0a0c0f;
+  --scrollbar-thumb: #2e3440;
+  --scrollbar-thumb-hover: #454e5e;
+  --overlay: rgba(0, 0, 0, 0.7);
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --tok-keyword: #8ca8ff;
+  --tok-type: #6bcac4;
+  --tok-string: #e4a76d;
+  --tok-number: #cfa8f2;
+  --tok-comment: #7f878e;
+  --tok-builtin: #f0959a;
+  --tok-function: #f2b27a;
+  --glow-red: rgba(229, 72, 77, 0.34);
+  --glow-blue: rgba(47, 111, 237, 0.3);
+  --grid-line: rgba(255, 255, 255, 0.05);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", "SFMono-Regular",
+    Consolas, "Liberation Mono", Menlo, monospace;
+  --header-height: 64px;
+  --page-max: 1400px;
+  --content-max: 760px;
+  --radius: 6px;
+}
+
+[data-theme="light"] {
   color-scheme: light;
   --bg: #fbfbfa;
   --bg-subtle: #f4f4f0;
@@ -27,76 +73,46 @@
   --tok-number: #7040a0;
   --tok-comment: #858c8f;
   --tok-builtin: #a12b32;
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", "SFMono-Regular",
-    Consolas, "Liberation Mono", Menlo, monospace;
-  --header-height: 64px;
-  --page-max: 1400px;
-  --content-max: 760px;
-  --radius: 6px;
+  --tok-function: #b35c14;
+  --glow-red: rgba(229, 72, 77, 0.13);
+  --glow-blue: rgba(47, 111, 237, 0.12);
+  --grid-line: rgba(20, 24, 30, 0.055);
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0f1012;
-  --bg-subtle: #17191d;
-  --surface: #14161a;
-  --text: #eaeae6;
-  --text-muted: #a3a8ae;
-  --text-faint: #747b83;
-  --border: #282c32;
-  --border-strong: #3c424b;
-  --accent: #8ca8ff;
-  --accent-hover: #afc1ff;
-  --accent-soft: #182137;
-  --code-bg: #121418;
-  --code-header: #191c21;
-  --inline-code: #1e2127;
-  --selection: #2b3b61;
-  --header-bg: #0f1012;
-  --scrollbar-track: #14161a;
-  --scrollbar-thumb: #3c424b;
-  --scrollbar-thumb-hover: #535b66;
-  --overlay: rgba(0, 0, 0, 0.66);
-  --shadow: 0 22px 56px rgba(0, 0, 0, 0.46);
-  --tok-keyword: #8ca8ff;
-  --tok-type: #6bcac4;
-  --tok-string: #e4a76d;
-  --tok-number: #cfa8f2;
-  --tok-comment: #7f878e;
-  --tok-builtin: #f0959a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0f1012;
-    --bg-subtle: #17191d;
-    --surface: #14161a;
-    --text: #eaeae6;
-    --text-muted: #a3a8ae;
-    --text-faint: #747b83;
-    --border: #282c32;
-    --border-strong: #3c424b;
-    --accent: #8ca8ff;
-    --accent-hover: #afc1ff;
-    --accent-soft: #182137;
-    --code-bg: #121418;
-    --code-header: #191c21;
-    --inline-code: #1e2127;
-    --selection: #2b3b61;
-    --header-bg: #0f1012;
-    --scrollbar-track: #14161a;
-    --scrollbar-thumb: #3c424b;
-    --scrollbar-thumb-hover: #535b66;
-    --overlay: rgba(0, 0, 0, 0.66);
-    --shadow: 0 22px 56px rgba(0, 0, 0, 0.46);
-    --tok-keyword: #8ca8ff;
-    --tok-type: #6bcac4;
-    --tok-string: #e4a76d;
-    --tok-number: #cfa8f2;
-    --tok-comment: #7f878e;
-    --tok-builtin: #f0959a;
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --bg: #fbfbfa;
+  --bg-subtle: #f4f4f0;
+  --surface: #ffffff;
+  --text: #191b1d;
+  --text-muted: #5e646b;
+  --text-faint: #8a9097;
+  --border: #e2e3df;
+  --border-strong: #c9cbc5;
+  --accent: #2454d6;
+  --accent-hover: #173fa8;
+  --accent-soft: #edf1ff;
+  --code-bg: #f7f7f4;
+  --code-header: #efefe9;
+  --inline-code: #f0f1ec;
+  --selection: #dce4ff;
+  --header-bg: #fbfbfa;
+  --scrollbar-track: #ecece8;
+  --scrollbar-thumb: #c5c8c2;
+  --scrollbar-thumb-hover: #a8afa8;
+  --overlay: rgba(18, 20, 24, 0.42);
+  --shadow: 0 18px 50px rgba(20, 24, 30, 0.14);
+  --tok-keyword: #2454d6;
+  --tok-type: #0c6b68;
+  --tok-string: #9a5318;
+  --tok-number: #7040a0;
+  --tok-comment: #858c8f;
+  --tok-builtin: #a12b32;
+  --tok-function: #b35c14;
+  --glow-red: rgba(229, 72, 77, 0.13);
+  --glow-blue: rgba(47, 111, 237, 0.12);
+  --grid-line: rgba(20, 24, 30, 0.055);
   }
 }
 
@@ -409,29 +425,31 @@ kbd {
   stroke-linejoin: round;
 }
 
+/* Dark-first: the default (no attribute) is dark, so the sun (switch to
+   light) shows by default; the media/attribute rules below flip it. */
 .theme-icon-sun {
-  display: none;
+  display: block;
 }
 
 .theme-icon-moon {
-  display: block;
-}
-
-[data-theme="dark"] .theme-icon-sun {
-  display: block;
-}
-
-[data-theme="dark"] .theme-icon-moon {
   display: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-icon-sun {
-    display: block;
+[data-theme="light"] .theme-icon-sun {
+  display: none;
+}
+
+[data-theme="light"] .theme-icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-icon-sun {
+    display: none;
   }
 
-  :root:not([data-theme="light"]) .theme-icon-moon {
-    display: none;
+  :root:not([data-theme="dark"]) .theme-icon-moon {
+    display: block;
   }
 }
 
@@ -816,6 +834,10 @@ pre.output {
   font-style: italic;
 }
 
+.tok-function {
+  color: var(--tok-function);
+}
+
 .tok-builtin {
   color: var(--tok-builtin);
 }
@@ -1005,37 +1027,63 @@ pre.output {
 }
 
 .hero {
+  position: relative;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(320px, 0.94fr);
-  gap: clamp(36px, 7vw, 94px);
-  align-items: center;
-  width: min(100% - 56px, 1160px);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(38px, 6vw, 64px);
+  text-align: center;
+  width: min(100% - 48px, 1160px);
   margin: 0 auto;
-  padding: clamp(54px, 8vw, 100px) 0 clamp(42px, 6vw, 68px);
+  padding: clamp(72px, 11vw, 132px) 0 clamp(48px, 7vw, 84px);
+}
+
+/* Graphite grid + controlled crimson/deep-blue glows (hero only). */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(560px 320px at 80% 4%, var(--glow-red), transparent 65%),
+    radial-gradient(660px 380px at 16% 14%, var(--glow-blue), transparent 65%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    72px 72px,
+    72px 72px;
+  -webkit-mask-image: linear-gradient(to bottom, black 58%, transparent 98%);
+  mask-image: linear-gradient(to bottom, black 58%, transparent 98%);
+  pointer-events: none;
 }
 
 .hero-copy {
+  position: relative;
   min-width: 0;
+  max-width: 900px;
 }
 
 .hero .eyebrow {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(47px, 6.6vw, 74px);
+  font-size: clamp(46px, 7.4vw, 88px);
   font-weight: 660;
   letter-spacing: -0.055em;
   line-height: 1.02;
 }
 
 .hero-lede {
-  max-width: 53ch;
-  margin: 23px 0 0;
+  max-width: 62ch;
+  margin: 26px auto 0;
   color: var(--text-muted);
   font-size: clamp(17px, 2vw, 19px);
   line-height: 1.55;
@@ -1045,8 +1093,9 @@ pre.output {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  margin-top: 29px;
+  margin-top: 32px;
 }
 
 .button {
@@ -1075,17 +1124,25 @@ pre.output {
 }
 
 .button.primary:hover {
-  opacity: 0.86;
+  opacity: 0.92;
   color: var(--bg);
+  box-shadow: 0 0 0 1px var(--text), 0 8px 32px -12px var(--glow-red);
 }
 
 .hero-aside {
+  position: relative;
   min-width: 0;
+  width: min(100%, 760px);
+  text-align: left;
 }
 
 .hero-aside .code-block {
   margin: 0;
-  box-shadow: 0 1px 0 var(--border);
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    var(--shadow),
+    0 0 90px -24px var(--glow-red),
+    0 0 120px -30px var(--glow-blue);
 }
 
 .hero-output-label {

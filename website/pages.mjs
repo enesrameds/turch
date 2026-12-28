@@ -2,11 +2,11 @@ export const pages = [
   {
     id: "home",
     file: "index.html",
-    title: "TURCH — One language. Every possibility.",
+    title: "TURCH — One language. Multiple possibilities.",
     nav: "Home",
-    group: "Start",
+    group: "Overview",
     description:
-      "A statically typed, general-purpose programming language in active development. The current source tree is 0.2.0-beta (published 2026-12-28; last published release is 0.1.0-beta): a tested interpreter written in Rust.",
+      "A statically typed, general-purpose programming language in active development. The current release is 0.2.0-beta (published 2026-12-28): a tested interpreter written in Rust.",
     home: true,
   },
   {
@@ -14,7 +14,7 @@ export const pages = [
     file: "getting-started.html",
     title: "Getting Started",
     nav: "Getting Started",
-    group: "Start",
+    group: "Documentation",
     description:
       "Build TURCH from source, run the CLI, and write your first program.",
   },
@@ -41,7 +41,7 @@ export const pages = [
     file: "examples.html",
     title: "Examples",
     nav: "Examples",
-    group: "Language",
+    group: "Examples",
     description:
       "Complete, executable TURCH programs with their actual output.",
   },
@@ -50,7 +50,7 @@ export const pages = [
     file: "compiler-architecture.html",
     title: "Compiler Architecture",
     nav: "Compiler Architecture",
-    group: "Toolchain",
+    group: "Documentation",
     description:
       "How the lexer, parser, semantic checker, and interpreter fit together.",
   },
@@ -59,7 +59,7 @@ export const pages = [
     file: "cli.html",
     title: "CLI Reference",
     nav: "CLI Reference",
-    group: "Toolchain",
+    group: "Documentation",
     description:
       "Commands, arguments, exit codes, and output behavior for the turch command.",
   },
@@ -68,7 +68,7 @@ export const pages = [
     file: "roadmap.html",
     title: "Roadmap",
     nav: "Roadmap",
-    group: "Project",
+    group: "Ecosystem",
     description:
       "What is implemented, what is planned, and what remains research.",
   },
@@ -77,7 +77,7 @@ export const pages = [
     file: "contributing.html",
     title: "Contributing",
     nav: "Contributing",
-    group: "Project",
+    group: "About",
     description:
       "Project layout, development setup, testing rules, and contribution guidelines.",
   },
@@ -86,19 +86,21 @@ export const pages = [
     file: "changelog.html",
     title: "Changelog",
     nav: "Changelog",
-    group: "Project",
+    group: "About",
     description:
       "Version history, breaking changes, known issues, and limitations.",
   },
 ];
 
-export const groups = ["Start", "Language", "Toolchain", "Project"];
+export const groups = ["Overview", "Language", "Documentation", "Examples", "Ecosystem", "About"];
 
 export const topNavigation = [
-  { label: "Try", href: "#home--try" },
-  { label: "Docs", href: "#getting-started" },
-  { label: "Reference", href: "#language-reference" },
+  { label: "Home", href: "#home" },
+  { label: "Language", href: "#language-tour" },
+  { label: "Documentation", href: "#getting-started" },
   { label: "Examples", href: "#examples" },
-  { label: "Roadmap", href: "#roadmap" },
-  { label: "Changelog", href: "#changelog" },
+  { label: "Ecosystem", href: "#roadmap" },
+  { label: "Polyglot", href: "#compiler-architecture--polyglot" },
+  { label: "Benchmarks", href: "#roadmap--benchmarks" },
+  { label: "About", href: "#contributing" },
 ];

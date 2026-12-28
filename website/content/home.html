@@ -1,16 +1,16 @@
 <section class="hero">
   <div class="hero-copy">
     <p class="eyebrow"><span class="status-dot"></span> TURCH 0.2.0-beta · Early development</p>
-    <h1>One language. <br>Every possibility.</h1>
+    <h1>One language.<br>Multiple possibilities.</h1>
     <p class="hero-lede">
-      TURCH is a general-purpose programming language in active development.
-      The first beta is deliberately small: a statically typed core, a real
-      compiler frontend, and a tested tree-walking interpreter written in Rust.
+      A statically typed programming language with a complete frontend, a
+      tree-walking interpreter as its semantic reference, an experimental
+      bytecode VM and native backends — and polyglot execution inside
+      JavaScript, TypeScript, and Python files.
     </p>
     <div class="hero-actions">
-      <a class="button primary" href="getting-started.html">Get started</a>
-      <a class="button" href="language-tour.html">Explore the language</a>
-      <a class="button" href="#try">Try in browser</a>
+      <a class="button primary" href="language-tour.html">Explore TURCH</a>
+      <a class="button" href="getting-started.html">Read Documentation</a>
     </div>
   </div>
   <div class="hero-aside">
@@ -169,8 +169,10 @@ print(total)</textarea>
       <strong>Browser demo scope:</strong> this is a small JavaScript interpreter
       for the playground, not the Rust compiler. It covers variables,
       conditions, loops, and functions/recursion, and omits static checking,
-      checked 64-bit arithmetic, imports, and the standard library. For the
-      complete implementation, build TURCH and use <code>turch run</code>.
+      checked 64-bit arithmetic, imports, and the standard library. A
+      WebAssembly build of the Rust compiler itself is future work; until
+      then, this demo does not execute TURCH bytecode. For the complete
+      implementation, build TURCH and use <code>turch run</code>.
     </p>
   </div>
 </section>
