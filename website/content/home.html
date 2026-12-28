@@ -78,6 +78,42 @@
 </section>
 
 <section class="home-section">
+  <p class="eyebrow">Platform</p>
+  <h2 id="platform">One toolchain, every layer.</h2>
+  <p class="section-lede">
+    TURCH is a complete frontend plus multiple execution engines. The
+    tree-walking interpreter is the semantic reference; everything else is
+    measured against it.
+  </p>
+  <div class="platform-grid">
+    <a class="platform-card" href="compiler-architecture.html">
+      <span class="platform-card-head"><span class="platform-card-title">Interpreter</span><span class="status implemented">Implemented</span></span>
+      <span class="platform-card-body">The complete reference engine: every language feature, checked arithmetic, closures, modules, and the full standard library.</span>
+    </a>
+    <a class="platform-card" href="compiler-architecture.html">
+      <span class="platform-card-head"><span class="platform-card-title">Bytecode VM</span><span class="status experimental">Experimental</span></span>
+      <span class="platform-card-body">Validated slot-based bytecode for the scalar core. Unsupported constructs are rejected with E0400, never silently diverged.</span>
+    </a>
+    <a class="platform-card" href="compiler-architecture.html">
+      <span class="platform-card-head"><span class="platform-card-title">Native &amp; WebAssembly</span><span class="status experimental">Experimental</span></span>
+      <span class="platform-card-body">IR lowering to C (gcc) executables and a WASM prototype for validated subsets. Research-grade, not production targets.</span>
+    </a>
+    <a class="platform-card" href="compiler-architecture.html#polyglot">
+      <span class="platform-card-head"><span class="platform-card-title">Polyglot</span><span class="status experimental">Experimental</span></span>
+      <span class="platform-card-body">TURCH blocks inside JavaScript, TypeScript, and Python files: shared scope, callbacks, shared references, mapped errors.</span>
+    </a>
+    <a class="platform-card" href="cli.html">
+      <span class="platform-card-head"><span class="platform-card-title">Developer tooling</span><span class="status experimental">Experimental</span></span>
+      <span class="platform-card-body">REPL, LSP server, debugger, linter, formatter, doc generator, and benchmark runner — in the same binary.</span>
+    </a>
+    <a class="platform-card" href="cli.html">
+      <span class="platform-card-head"><span class="platform-card-title">Packages</span><span class="status experimental">Experimental</span></span>
+      <span class="platform-card-body">Local path dependencies and workspaces with version constraints, a lockfile, and an offline index/cache. No network registry.</span>
+    </a>
+  </div>
+</section>
+
+<section class="home-section">
   <div class="split-section">
     <div class="split-copy">
       <p class="eyebrow">Installation</p>

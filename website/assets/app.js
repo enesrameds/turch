@@ -751,6 +751,34 @@
 
   setupPlayground();
 
+  // Scroll reveal --------------------------------------------------------
+  // Subtle entrance for platform/example cards and home sections.
+  // No-JS and reduced-motion users always see content (the hidden state is
+  // only applied here, only when animations are welcome).
+  (() => {
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+    const targets = document.querySelectorAll(
+      ".platform-card, .example-card, .home-section, .docs-index-group"
+    );
+    if (!targets.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+    );
+    targets.forEach((el) => {
+      el.classList.add("reveal-init");
+      observer.observe(el);
+    });
+  })();
+
   // Initial route -------------------------------------------------------
 
   route({ initial: true });
