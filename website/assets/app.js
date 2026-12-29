@@ -920,6 +920,114 @@
     });
   })();
 
+  // Live hero demo -------------------------------------------------------
+  (() => {
+    const rootEl = document.getElementById("hero-demo");
+    if (!rootEl) return;
+    const codeEl = document.getElementById("hero-demo-code");
+    const outEl = document.getElementById("hero-demo-output");
+    const labelEl = document.getElementById("hero-demo-label");
+    const tabs = [...rootEl.querySelectorAll("[data-demo-index]")];
+    const demos = [{"label": "hello.turch", "code": "// The smallest useful TURCH program.\nprint(\"Hello, TURCH!\")", "output": "Hello, TURCH!"}, {"label": "functions.turch", "code": "// Functions, parameters, returns, and bounded recursion.\nfn factorial(n: Int) -> Int {\n    if n <= 1 {\n        return 1\n    }\n    return n * factorial(n - 1)\n}\nfn max(a: Int, b: Int) -> Int {\n    if a > b {\n        return a\n    }\n    return b\n}\nfn greet(name: String) -> String {\n    return \"Hello, \" + name\n}\nprint(greet(\"TURCH\"))\nprint(factorial(6))\nprint(max(17, 42))", "output": "Hello, TURCH\n720\n42"}, {"label": "loops.turch", "code": "// Integer ranges, while loops, break, and continue.\nlet total = 0\nfor number in 1..11 {\n    total = total + number\n}\nprint(\"Sum from 1 to 10:\")\nprint(total)\nlet countdown = 3\nwhile countdown > 0 {\n    print(countdown)\n    countdown = countdown - 1\n}\nprint(\"Liftoff\")\nfor number in 1..20 {\n    if number % 2 == 0 {\n        continue\n    }\n    if number > 9 {\n        break\n    }\n    print(number)\n}", "output": "Sum from 1 to 10:\n55\n3\n2\n1\nLiftoff\n1\n3\n5\n7\n9"}];
+    const reduced = !window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    let timer = null;
+    let cycleTimer = null;
+    let inView = true;
+    function showStatic(index) {
+      const demo = demos[index];
+      if (labelEl) labelEl.textContent = `TURCH \u00b7 ${demo.label}`;
+      if (codeEl) codeEl.innerHTML = highlightTurch(demo.code);
+      if (outEl) outEl.textContent = demo.output;
+      tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(i === index)));
+    }
+    function play(index) {
+      window.clearInterval(timer);
+      window.clearTimeout(cycleTimer);
+      const demo = demos[index];
+      if (labelEl) labelEl.textContent = `TURCH \u00b7 ${demo.label}`;
+      tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(i === index)));
+      if (outEl) outEl.textContent = "";
+      if (reduced || !codeEl) { showStatic(index); return; }
+      codeEl.textContent = "";
+      let pos = 0;
+      const stepMs = demo.code.length > 200 ? 5 : 16;
+      timer = window.setInterval(() => {
+        if (document.hidden || !inView) return;
+        pos += 1;
+        codeEl.textContent = demo.code.slice(0, pos);
+        if (pos >= demo.code.length) {
+          window.clearInterval(timer);
+          codeEl.innerHTML = highlightTurch(demo.code);
+          if (outEl) outEl.textContent = demo.output;
+          cycleTimer = window.setTimeout(() => play((index + 1) % demos.length), 3400);
+        }
+      }, stepMs);
+    }
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const index = Number(tab.dataset.demoIndex || 0);
+        if (reduced) showStatic(index); else play(index);
+      });
+    });
+    if (!reduced && "IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; }, { threshold: 0.2 }).observe(rootEl);
+      play(0);
+    }
+  })();
+
+  // Hero tilt + cursor glow -------------------------------------------------
+  (() => {
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const hero = document.querySelector(".hero");
+    const demo = document.getElementById("hero-demo");
+    if (!hero || !demo) return;
+    hero.addEventListener("pointermove", (event) => {
+      const rect = hero.getBoundingClientRect();
+      hero.style.setProperty("--mx", `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+      hero.style.setProperty("--my", `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+    });
+    const aside = document.querySelector(".hero-aside");
+    if (aside) {
+      aside.addEventListener("pointermove", (event) => {
+        const rect = aside.getBoundingClientRect();
+        const rx = ((event.clientY - rect.top) / rect.height - 0.5) * -5;
+        const ry = ((event.clientX - rect.left) / rect.width - 0.5) * 6;
+        demo.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      aside.addEventListener("pointerleave", () => { demo.style.transform = ""; });
+    }
+  })();
+
+  // Benchmark unit toggle ---------------------------------------------------
+  (() => {
+    const buttons = [...document.querySelectorAll(".bench-toggle [data-unit]")];
+    if (!buttons.length) return;
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => {
+          const on = b === button;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        const unit = button.dataset.unit;
+        document.querySelectorAll(".bench-viz .bench-row").forEach((row) => {
+          const bar = row.querySelector(".bench-bar");
+          const value = row.querySelector(".bench-value");
+          if (!bar || !value) return;
+          bar.style.animation = "none";
+          if (unit === "rel") {
+            bar.style.width = `${bar.dataset.rel}%`;
+            value.textContent = `${bar.dataset.rel}%`;
+          } else {
+            bar.style.width = "var(--w)";
+            value.textContent = `${bar.dataset.ms} ms`;
+          }
+        });
+      });
+    });
+  })();
+
   // Initial route -------------------------------------------------------
 
   route({ initial: true });

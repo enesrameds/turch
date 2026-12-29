@@ -1,7 +1,7 @@
 <section class="hero">
   <div class="hero-copy">
     <p class="eyebrow"><span class="status-dot"></span> TURCH 0.2.0-beta · Early development</p>
-    <h1>One language.<br>Multiple possibilities.</h1>
+    <h1>One language.<br><span class="grad-text">Multiple possibilities.</span></h1>
     <p class="hero-lede">
       A statically typed programming language with a complete frontend, a
       tree-walking interpreter as its semantic reference, an experimental
@@ -30,9 +30,21 @@
       <path d="M210 178 L238 226 H182 Z" class="lat-mark"></path>
       <circle cx="210" cy="210" r="4" class="lat-node lat-node-red"></circle>
     </svg>
-    {{example:hello}}
-    <p class="hero-output-label">OUTPUT</p>
-    <pre class="hero-output"><code>Hello, TURCH!</code></pre>
+    <div class="hero-demo" id="hero-demo">
+      <div class="code-header">
+        <span class="code-language" id="hero-demo-label">TURCH · hello.turch</span>
+        <span class="hero-demo-hint" aria-hidden="true">live · examples/</span>
+      </div>
+      <pre class="hero-demo-code"><code id="hero-demo-code">// The smallest useful TURCH program.
+print("Hello, TURCH!")</code><span class="hero-caret" aria-hidden="true"></span></pre>
+      <p class="hero-output-label">OUTPUT</p>
+      <pre class="hero-output"><code id="hero-demo-output">Hello, TURCH!</code></pre>
+      <div class="hero-demo-tabs" role="tablist" aria-label="Demo examples">
+        <button type="button" role="tab" data-demo-index="0" aria-selected="true">Hello</button>
+        <button type="button" role="tab" data-demo-index="1" aria-selected="false">Functions</button>
+        <button type="button" role="tab" data-demo-index="2" aria-selected="false">Loops</button>
+      </div>
+    </div>
   </div>
 </section>
 
