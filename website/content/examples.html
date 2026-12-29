@@ -7,8 +7,15 @@
   <code>turch run examples/&lt;name&gt;.turch</code>.
 </p>
 
-<article class="example-card">
+<div class="example-filters" role="group" aria-label="Filter examples by category">
+  <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+  <button type="button" class="filter-btn" data-filter="basics" aria-pressed="false">Basics</button>
+  <button type="button" class="filter-btn" data-filter="data" aria-pressed="false">Data &amp; errors</button>
+  <button type="button" class="filter-btn" data-filter="advanced" aria-pressed="false">Advanced</button>
+</div>
+<article class="example-card" data-category="basics">
 <h2 id="hello">Hello World</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>The smallest complete TURCH program.</p>
 
@@ -19,8 +26,9 @@
 <pre class="output"><code>Hello, TURCH!</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="basics">
 <h2 id="variables">Variables</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>
   Demonstrates annotation, inference, reassignment, block scope, and
@@ -41,8 +49,9 @@ Shadowed
 Enes</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="basics">
 <h2 id="functions">Functions</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>
   Functions with parameters, return values, and bounded recursion. A function
@@ -58,8 +67,9 @@ Enes</code></pre>
 42</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="basics">
 <h2 id="conditions">Conditions</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>
   Boolean conditions, comparison operators, logical operators, and an
@@ -76,8 +86,9 @@ Entry denied
 Teenager</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="basics">
 <h2 id="loops">Loops</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>
   An exclusive integer range, a <code>while</code> loop, and
@@ -102,8 +113,9 @@ Liftoff
 9</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="basics">
 <h2 id="fizzbuzz">FizzBuzz</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>
   A complete FizzBuzz implementation using modulo, conditions, and a range.
@@ -130,8 +142,9 @@ Fizz
 FizzBuzz</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="data">
 <h2 id="structures">Structures</h2>
+  <p class="example-tags"><span class="example-tag">Intermediate</span><span class="example-tag">data</span></p>
 
 <p>
   A complete structure example with nested values and field assignment. It also
@@ -150,8 +163,9 @@ FizzBuzz</code></pre>
 20</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="data">
 <h2 id="collections">Collections</h2>
+  <p class="example-tags"><span class="example-tag">Intermediate</span><span class="example-tag">data</span></p>
 
 <p>
   Arrays, tuples, and maps with indexing and element assignment. Empty arrays
@@ -170,8 +184,9 @@ Enes
 21</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="basics">
 <h2 id="calculator">Calculator</h2>
+  <p class="example-tags"><span class="example-tag">Beginner</span><span class="example-tag">basics</span></p>
 
 <p>
   A function-based calculator. The beta has no standard input, so the operands
@@ -200,8 +215,9 @@ divide:
   execute it.
 </p>
 
-<article class="example-card">
+<article class="example-card" data-category="data">
 <h2 id="enums">Enums and Matching</h2>
+  <p class="example-tags"><span class="example-tag">Intermediate</span><span class="example-tag">data</span></p>
 
 <p>
   An enum with payload variants, exhaustive <code>match</code>, and guarded
@@ -222,8 +238,9 @@ empty
 0</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="data">
 <h2 id="errors">Error Handling</h2>
+  <p class="example-tags"><span class="example-tag">Intermediate</span><span class="example-tag">data</span></p>
 
 <p>
   <code>Result</code> values, <code>?</code> propagation inside a
@@ -243,8 +260,9 @@ file missing
 Could not read config: file missing</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="advanced">
 <h2 id="closures">Closures and Functional Helpers</h2>
+  <p class="example-tags"><span class="example-tag">Advanced</span><span class="example-tag">advanced</span></p>
 
 <p>
   Functions that return closures, closures passed as arguments, and the
@@ -264,8 +282,9 @@ Could not read config: file missing</code></pre>
 15</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="advanced">
 <h2 id="generics">Generics and Traits</h2>
+  <p class="example-tags"><span class="example-tag">Advanced</span><span class="example-tag">advanced</span></p>
 
 <p>
   A generic structure (<code>Box[T]</code>), generic functions with and without
@@ -283,8 +302,9 @@ label(a)
 count(3)</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="advanced">
 <h2 id="stdlib-tour">Standard Library Tour</h2>
+  <p class="example-tags"><span class="example-tag">Advanced</span><span class="example-tag">advanced</span></p>
 
 <p>
   One verified call path through <code>math</code>, <code>string</code>,
@@ -320,8 +340,9 @@ Ok("20")
 Parse failed: unexpected token</code></pre>
 </article>
 
-<article class="example-card">
+<article class="example-card" data-category="advanced">
 <h2 id="modules">Modules</h2>
+  <p class="example-tags"><span class="example-tag">Advanced</span><span class="example-tag">advanced</span></p>
 
 <p>
   A program can import other <code>.turch</code> files that sit next to it.
@@ -438,8 +459,9 @@ words: 19</code></pre>
   cannot set their exit code yet.
 </p>
 
-<article class="example-card">
+<article class="example-card" data-category="data">
 <h2 id="packages">Multi-Package Project</h2>
+  <p class="example-tags"><span class="example-tag">Intermediate</span><span class="example-tag">data</span></p>
 
 <p>
   Two local packages: <code>app</code> declares a path dependency on

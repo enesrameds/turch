@@ -5,6 +5,17 @@
   working.
 </p>
 
+<div class="concept-grid" aria-label="Language concepts at a glance">
+  <a class="concept-card" href="#variables"><span class="concept-title">Variables &amp; types</span><code>let age: Int = 17</code><span class="concept-body">Fixed binding types, optional annotations, honest inference.</span></a>
+  <a class="concept-card" href="#functions"><span class="concept-title">Functions</span><code>fn add(a: Int, b: Int) -&gt; Int</code><span class="concept-body">Typed parameters and returns, bounded recursion (32).</span></a>
+  <a class="concept-card" href="#generics"><span class="concept-title">Generics &amp; traits</span><code>struct Box[T] { v: T }</code><span class="concept-body">Type parameters, bounds, default methods, dyn dispatch.</span></a>
+  <a class="concept-card" href="#structs"><span class="concept-title">Structures &amp; enums</span><code>enum E { V(Int), W }</code><span class="concept-body">Nominal records, payload variants, exhaustive matching.</span></a>
+  <a class="concept-card" href="#collections"><span class="concept-title">Collections</span><code>Map["k": 1]</code><span class="concept-body">Arrays, tuples, typed maps — iteration included, growth excluded.</span></a>
+  <a class="concept-card" href="#errors"><span class="concept-title">Error handling</span><code>let v = may_fail()?</code><span class="concept-body">Result values with explicit propagation. No exceptions.</span></a>
+  <a class="concept-card" href="#modules"><span class="concept-title">Modules</span><code>import helper</code><span class="concept-body">Qualified calls only; transitive, diamond-safe imports.</span></a>
+  <a class="concept-card" href="#stdlib"><span class="concept-title">Standard library</span><code>import collections</code><span class="concept-body">math, string, json, io, path, time — tested, documented limits.</span></a>
+</div>
+
 <h2 id="variables">Variables</h2>
 
 <p>

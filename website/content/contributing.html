@@ -5,44 +5,35 @@
   documentation are not optional.
 </p>
 
+<section class="about-intro">
+  <p class="about-lede">
+    TURCH exists to explore a small, honest, statically typed language:
+    a complete frontend, one semantic reference interpreter, and every
+    other engine measured against it. No sandbox claims, no fabricated
+    benchmarks, no production promises the tests cannot back.
+  </p>
+  <div class="about-pillars">
+    <div><strong>Correctness first.</strong><span>Checked arithmetic, explicit diagnostics, parity over speed.</span></div>
+    <div><strong>Honesty by design.</strong><span>Experimental means experimental — in code, docs, and benchmarks.</span></div>
+    <div><strong>Offline forever.</strong><span>Zero dependencies. One binary. Everything reproducible locally.</span></div>
+  </div>
+</section>
+
 <h2 id="structure">Project structure</h2>
 
 <pre class="output"><code>turch/
-├── Cargo.toml
-├── Cargo.lock
-├── README.md
-├── CHANGELOG.md
-├── LICENSE
-├── src/
-│   ├── main.rs            binary entry point
-│   ├── lib.rs             public compile/check/run API
-│   ├── token.rs           spans and token kinds
-│   ├── lexer.rs           source to tokens
-│   ├── ast.rs             program, statements, expressions
-│   ├── parser.rs          tokens to AST
-│   ├── types.rs           built-in type set
-│   ├── checker.rs         static semantic analysis
-│   ├── interpreter.rs     tree-walking execution
-│   ├── diagnostics.rs     diagnostic rendering
-│   └── cli.rs             command-line interface
-├── tests/
-│   ├── language.rs        language end-to-end tests
-│   ├── cli.rs             process-level CLI tests
-│   └── docs.rs            documentation snippet verification
-├── examples/              complete runnable programs
-├── website/
-│   ├── build.mjs          single-file site generator
-│   ├── pages.mjs          page registry
-│   ├── content/           page bodies
-│   ├── snippets/          tested documentation fragments
-│   ├── assets/            CSS, JS, browser demo, favicon sources
-│   ├── test-demo.mjs      checks for the browser demo interpreter
-├── docs/
-│   ├── index.html         generated single-file documentation site
-│   ├── guides/              Markdown guides
-│   └── *.md                 specification and design documents
-├── benchmarks/            workloads and measurement scripts
-└── target/                Cargo build output (not committed)</code></pre>
+├── Cargo.toml / Cargo.lock   zero-dependency Rust crate
+├── README.md · CHANGELOG.md · LICENSE · CONTRIBUTING.md
+├── src/                      lexer · parser · checker · interpreter (reference)
+│                             vm (slot bytecode) · ir (native/WASM) · cli · lsp
+│                             repl · debug · lint · pretty · package · polyglot/
+├── tests/                    language · cli · vm/parity · polyglot · package suites
+├── lab/                      separate test crate against the public API
+├── examples/ · benchmarks/ · polyglot/   runnable programs and workloads
+├── docs/                     guides/ · specification &amp; design .md · index.html (generated)
+├── website/                  build.mjs generator · content/ · assets/ · snippets/
+└── research/                 public research notes (future directions)
+</code></pre>
 
 <h2 id="setup">Development setup</h2>
 

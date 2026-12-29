@@ -318,6 +318,40 @@ Expr
 
 <h2 id="polyglot">Polyglot: TURCH inside host files</h2>
 
+<div class="host-cards">
+  <div class="host-card">
+    <span class="host-card-title">JavaScript</span>
+    <code class="host-snippet">// @turch
+let shifted = origin.x + 10
+// @endturch
+console.log(shifted);</code>
+    <span class="host-note">Shared scope, mapped stack traces. Node required.</span>
+  </div>
+  <div class="host-card">
+    <span class="host-card-title">TypeScript</span>
+    <code class="host-snippet">const n: number = 1;
+// @turch
+let w = n + 41
+// @endturch</code>
+    <span class="host-note">Type-checked with tsc (--strict false for generated code); TSX rejected.</span>
+  </div>
+  <div class="host-card">
+    <span class="host-card-title">Python</span>
+    <code class="host-snippet"># @turch
+let z = base + 2
+# @endturch
+print(z)</code>
+    <span class="host-note">Runs via $PYTHON; tracebacks padded to host lines.</span>
+  </div>
+</div>
+
+<p class="polyglot-limits">
+  Compatibility is limited and experimental: copy semantics by default,
+  opt-in shared references and host callbacks through the persistent
+  bridge, one-shot mode rejects both. Closures cannot cross the bridge.
+  See <code>docs/POLYGLOT_COMPATIBILITY.md</code> for the per-language matrix.
+</p>
+
 <p>
   The <code>polyglot</code> subsystem (<code>src/polyglot/</code>) embeds TURCH
   blocks in host-language source files. It is a separate layer: the TURCH

@@ -779,6 +779,26 @@
     });
   })();
 
+  // Examples gallery filter ----------------------------------------------
+  (() => {
+    const buttons = [...document.querySelectorAll(".filter-btn[data-filter]")];
+    const cards = [...document.querySelectorAll(".example-card[data-category]")];
+    if (!buttons.length || !cards.length) return;
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => {
+          const active = b === button;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        const filter = button.dataset.filter;
+        cards.forEach((card) => {
+          card.hidden = filter !== "all" && card.dataset.category !== filter;
+        });
+      });
+    });
+  })();
+
   // Benchmark bars animate once when scrolled into view (CSS-capability
   // guarded; without JS the bars render at full width from inline style).
   (() => {

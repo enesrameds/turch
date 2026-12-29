@@ -8,6 +8,17 @@
   command used by generated polyglot host code.
 </p>
 
+<div class="cmd-grid" aria-label="Command groups">
+  <a class="cmd-card" href="#run"><code>turch run</code><span>Execute a source file — interpreter by default, `--vm` for the experimental bytecode VM.</span></a>
+  <a class="cmd-card" href="#check"><code>turch check</code><span>Lex, parse, and type-check without executing. The everyday editor/CI command.</span></a>
+  <a class="cmd-card" href="#tools"><span class="cmd-name">fmt · lint · test · build</span><span>Format in place, warn about unreachable code, run `test_*` functions, emit a `.tbc` listing.</span></a>
+  <a class="cmd-card" href="#tools"><span class="cmd-name">repl · lsp · debug</span><span>Interactive session, language server over stdin/stdout, and a breakpoint debugger.</span></a>
+  <a class="cmd-card" href="#polyglot"><code>turch polyglot</code><span>Run and build JavaScript, TypeScript, and Python files with embedded TURCH blocks.</span></a>
+  <a class="cmd-card" href="#tools"><span class="cmd-name">native · backends</span><span>Experimental native executable via IR→C→gcc, and the backend capability matrix.</span></a>
+  <a class="cmd-card" href="#tools"><span class="cmd-name">deps · add · resolve</span><span>Local packages: resolve, lock, install from a local index &amp; cache — offline only.</span></a>
+  <a class="cmd-card" href="#version"><code>turch version</code><span>Print the compiler version. Exit codes: 0 success, 1 program failure, 2 usage/IO.</span></a>
+</div>
+
 <h2 id="usage">Usage</h2>
 
 <pre class="output"><code>turch &lt;command&gt; [arguments]

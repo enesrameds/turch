@@ -190,6 +190,28 @@
 </section>
 
 <section class="home-section">
+  <p class="eyebrow">Polyglot</p>
+  <h2 id="polyglot-strip">TURCH inside your host files.</h2>
+  <p class="section-lede">
+    TURCH blocks embedded in JavaScript, TypeScript, and Python share one
+    TURCH scope, call host callbacks, and map errors back to host lines.
+    The host file stays ordinary code everywhere else.
+  </p>
+  <div class="host-visual" aria-label="Polyglot flow: JavaScript, TypeScript and Python hosts connect through the TURCH bridge to the interpreter">
+    <div class="host-chips">
+      <span class="host-chip">JavaScript</span>
+      <span class="host-chip">TypeScript</span>
+      <span class="host-chip">Python</span>
+    </div>
+    <span class="host-arrow" aria-hidden="true">→</span>
+    <span class="host-chip host-bridge">TURCH bridge</span>
+    <span class="host-arrow" aria-hidden="true">→</span>
+    <span class="host-chip host-engine">Interpreter</span>
+  </div>
+  <p><a href="compiler-architecture.html#polyglot">How polyglot execution works</a> · <a href="roadmap.html">what is implemented and what is not</a></p>
+</section>
+
+<section class="home-section">
   <div class="split-section">
     <div class="split-copy">
       <p class="eyebrow">Installation</p>
@@ -341,4 +363,18 @@ print(total)</textarea>
     <li><strong>Honesty over presentation.</strong> Every implemented feature is tested. Every planned feature is labeled as such.</li>
     <li><strong>Architecture before speed.</strong> The frontend is separated from execution so a bytecode VM or native backend can replace the interpreter later.</li>
   </ol>
+</section>
+
+<section class="home-section closing-cta">
+  <p class="eyebrow">Start building</p>
+  <h2 id="closing">Write TURCH today.</h2>
+  <p class="closing-lede">
+    One Rust binary, zero dependencies, offline-first. Build from source,
+    run the examples, and read the language as it actually behaves.
+  </p>
+  <div class="hero-actions">
+    <a class="button primary" href="getting-started.html">Read Documentation</a>
+    <a class="button" href="examples.html">Browse examples</a>
+  </div>
+  <p class="closing-note"><code>cargo build --release</code> · <code>turch run examples/hello.turch</code> · TURCH 0.2.0-beta</p>
 </section>
