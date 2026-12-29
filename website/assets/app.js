@@ -820,6 +820,106 @@
     observer.observe(viz);
   })();
 
+  // Interactive pipeline diagram -----------------------------------------
+  (() => {
+    const details = {
+      lexer: ["Lexer", "Hand-written scanner producing tokens with byte-accurate spans. Lexical errors are fail-fast diagnostic codes (E000x), never partial token streams."],
+      parser: ["Parser", "Recursive-descent parser building the AST. It recovers at statement boundaries (capped at 20 diagnostics) and caps nesting at 32 levels (E0106)."],
+      checker: ["Checker", "Static types, scope, traits, and modules. Execution begins only after the checker succeeds — the interpreter is the reference every engine is measured against."],
+      interpreter: ["Interpreter", "Tree-walking reference engine: checked arithmetic (E0301/E0302), closures capture by value, call depth capped at 32, Result propagation with ?."],
+      vm: ["Bytecode VM", "Validated slot-based bytecode for the scalar core. Unsupported constructs are rejected with E0400 before execution instead of diverging."],
+      ir: ["IR \u2192 Native / WASM", "IR prototype with CFG validation lowering to C (gcc) executables and a WASM module for validated subsets. Research prototypes, not production backends."],
+      polyglot: ["Polyglot bridge", "JavaScript, TypeScript, and Python hosts embed TURCH blocks sharing one scope through the persistent bridge — callbacks and shared references are opt-in, errors map back to host lines."],
+    };
+    document.querySelectorAll(".diagram-wrap").forEach((figure) => {
+      const panel = figure.querySelector(".diag-detail");
+      if (!panel) return;
+      const title = panel.querySelector(".diag-detail-title");
+      const body = panel.querySelector(".diag-detail-body");
+      const nodes = [...figure.querySelectorAll(".diag-node[data-stage]")];
+      const activate = (stage, node) => {
+        const entry = details[stage];
+        if (!entry) return;
+        nodes.forEach((n) => {
+          const on = n === node;
+          n.classList.toggle("is-active", on);
+          n.setAttribute("aria-pressed", String(on));
+        });
+        if (title) title.textContent = entry[0];
+        if (body) body.textContent = entry[1];
+      };
+      nodes.forEach((node) => {
+        node.addEventListener("click", () => activate(node.dataset.stage, node));
+        node.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate(node.dataset.stage, node);
+          }
+        });
+      });
+      const checker = nodes.find((n) => n.dataset.stage === "checker");
+      if (checker) activate("checker", checker);
+    });
+  })();
+
+  // Scroll progress bar ---------------------------------------------------
+  (() => {
+    const bar = document.querySelector(".scroll-progress");
+    if (!bar) return;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    addEventListener("scroll", () => {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  })();
+
+  // Count-up benchmark stats ----------------------------------------------
+  (() => {
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+    const els = [...document.querySelectorAll(".bench-stat-value")];
+    if (!els.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        const el = entry.target;
+        const match = el.textContent.trim().match(/^(.*?)(\d+(?:\.\d+)?)(.*)$/);
+        if (!match) continue;
+        const [, prefix, num, suffix] = match;
+        const target = parseFloat(num);
+        const decimals = num.includes(".") ? 1 : 0;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / 900);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + (target * eased).toFixed(decimals) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }, { threshold: 0.4 });
+    els.forEach((el) => observer.observe(el));
+  })();
+
+  // Card spotlight ---------------------------------------------------------
+  (() => {
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    document.querySelectorAll(".platform-card, .example-card, .concept-card, .cmd-card").forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+      });
+    });
+  })();
+
   // Initial route -------------------------------------------------------
 
   route({ initial: true });

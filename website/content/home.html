@@ -14,6 +14,22 @@
     </div>
   </div>
   <div class="hero-aside">
+    <svg class="hero-lattice" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
+      <g class="lattice-spin-slow">
+        <circle cx="210" cy="210" r="150" class="lat-ring"></circle>
+        <circle cx="210" cy="60" r="5" class="lat-node lat-node-red"></circle>
+        <circle cx="340" cy="285" r="4" class="lat-node lat-node-blue"></circle>
+        <circle cx="80" cy="285" r="4" class="lat-node"></circle>
+      </g>
+      <g class="lattice-spin-rev">
+        <circle cx="210" cy="210" r="105" class="lat-ring"></circle>
+        <rect x="205" y="100" width="10" height="10" class="lat-node lat-node-blue"></rect>
+        <rect x="100" y="260" width="9" height="9" class="lat-node lat-node-red"></rect>
+      </g>
+      <circle cx="210" cy="210" r="62" class="lat-ring-solid"></circle>
+      <path d="M210 178 L238 226 H182 Z" class="lat-mark"></path>
+      <circle cx="210" cy="210" r="4" class="lat-node lat-node-red"></circle>
+    </svg>
     {{example:hello}}
     <p class="hero-output-label">OUTPUT</p>
     <pre class="hero-output"><code>Hello, TURCH!</code></pre>
@@ -30,8 +46,15 @@
   </div>
 </section>
 
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Lexer</span><span>Parser</span><span>Checker</span><span>Interpreter</span><span>Bytecode VM</span><span>IR</span><span>Native</span><span>WebAssembly</span><span>Polyglot</span><span>REPL</span><span>LSP</span><span>Packages</span>
+    <span>Lexer</span><span>Parser</span><span>Checker</span><span>Interpreter</span><span>Bytecode VM</span><span>IR</span><span>Native</span><span>WebAssembly</span><span>Polyglot</span><span>REPL</span><span>LSP</span><span>Packages</span>
+  </div>
+</div>
+
 <section class="home-section">
-  <p class="eyebrow">Current status</p>
+  <p class="eyebrow"><span class="sec-num">01</span> Current status</p>
   <h2 id="status">A real foundation, not a finished platform.</h2>
   <p class="section-lede">
     TURCH does not claim to support systems programming, games, mobile apps, or
@@ -78,7 +101,7 @@
 </section>
 
 <section class="home-section">
-  <p class="eyebrow">Platform</p>
+  <p class="eyebrow"><span class="sec-num">02</span> Platform</p>
   <h2 id="platform">One toolchain, every layer.</h2>
   <p class="section-lede">
     TURCH is a complete frontend plus multiple execution engines. The
@@ -114,7 +137,7 @@
 </section>
 
 <section class="home-section">
-  <p class="eyebrow">Architecture</p>
+  <p class="eyebrow"><span class="sec-num">03</span> Architecture</p>
   <h2 id="architecture">From source to execution.</h2>
   <p class="section-lede">
     One frontend, several engines. TURCH compiles the whole program before
@@ -129,22 +152,22 @@
         <path d="M0 0L10 5L0 10z" class="diag-arrowfill"></path>
       </marker>
     </defs>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="lexer" tabindex="0" role="button" aria-pressed="false" aria-label="lexer stage details">
       <rect x="16" y="34" width="132" height="52" rx="8"></rect>
       <text x="82" y="57" text-anchor="middle" class="diag-title">Source</text>
       <text x="82" y="74" text-anchor="middle" class="diag-sub">.turch files</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="lexer" tabindex="0" role="button" aria-pressed="false" aria-label="lexer stage details">
       <rect x="196" y="34" width="132" height="52" rx="8"></rect>
       <text x="262" y="57" text-anchor="middle" class="diag-title">Lexer</text>
       <text x="262" y="74" text-anchor="middle" class="diag-sub">tokens + spans</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="parser" tabindex="0" role="button" aria-pressed="false" aria-label="parser stage details">
       <rect x="376" y="34" width="132" height="52" rx="8"></rect>
       <text x="442" y="57" text-anchor="middle" class="diag-title">Parser</text>
       <text x="442" y="74" text-anchor="middle" class="diag-sub">AST</text>
     </g>
-    <g class="diag-node diag-node-accent">
+    <g class="diag-node diag-node-accent" data-stage="checker" tabindex="0" role="button" aria-pressed="false" aria-label="checker stage details">
       <rect x="556" y="34" width="308" height="52" rx="8"></rect>
       <text x="710" y="57" text-anchor="middle" class="diag-title">Checker</text>
       <text x="710" y="74" text-anchor="middle" class="diag-sub">types · scope · traits · modules</text>
@@ -155,27 +178,27 @@
     <path class="flow-line" d="M710 86 V120 H240 V142" marker-end="url(#arr-home)"></path>
     <path class="flow-line" d="M710 86 V120 H440 V142" marker-end="url(#arr-home)"></path>
     <path class="flow-line" d="M710 86 V142" marker-end="url(#arr-home)"></path>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="interpreter" tabindex="0" role="button" aria-pressed="false" aria-label="interpreter stage details">
       <rect x="150" y="150" width="180" height="58" rx="8"></rect>
       <text x="240" y="176" text-anchor="middle" class="diag-title">Interpreter</text>
       <text x="240" y="194" text-anchor="middle" class="diag-sub">semantic reference</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="vm" tabindex="0" role="button" aria-pressed="false" aria-label="vm stage details">
       <rect x="350" y="150" width="180" height="58" rx="8"></rect>
       <text x="440" y="176" text-anchor="middle" class="diag-title">Bytecode VM</text>
       <text x="440" y="194" text-anchor="middle" class="diag-sub">experimental · validated</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="ir" tabindex="0" role="button" aria-pressed="false" aria-label="ir stage details">
       <rect x="550" y="150" width="200" height="58" rx="8"></rect>
       <text x="650" y="176" text-anchor="middle" class="diag-title">IR → Native / WASM</text>
       <text x="650" y="194" text-anchor="middle" class="diag-sub">experimental · scalar subset</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="polyglot" tabindex="0" role="button" aria-pressed="false" aria-label="polyglot stage details">
       <rect x="150" y="256" width="180" height="52" rx="8"></rect>
       <text x="240" y="279" text-anchor="middle" class="diag-title">JS · TS · Python hosts</text>
       <text x="240" y="296" text-anchor="middle" class="diag-sub">embedded TURCH blocks</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="polyglot" tabindex="0" role="button" aria-pressed="false" aria-label="polyglot stage details">
       <rect x="350" y="256" width="180" height="52" rx="8"></rect>
       <text x="440" y="279" text-anchor="middle" class="diag-title">Polyglot bridge</text>
       <text x="440" y="296" text-anchor="middle" class="diag-sub">callbacks · shared refs</text>
@@ -184,13 +207,17 @@
     <path class="flow-line" d="M440 256 V216" marker-end="url(#arr-home)"></path>
     <path class="flow-line" d="M330 282 H308 V216" marker-end="url(#arr-home)"></path>
   </svg>
+  <div class="diag-detail" aria-live="polite">
+    <strong class="diag-detail-title">Checker</strong>
+    <span class="diag-detail-body">Static types, scope, traits, and modules. Execution begins only after the checker succeeds — the interpreter is the reference every engine is measured against.</span>
+  </div>
   <figcaption>Frontend first, engines second: execution begins only after the checker succeeds. The interpreter is the reference every other engine is measured against.</figcaption>
 </figure>
   <p><a href="compiler-architecture.html">Read the compiler architecture</a></p>
 </section>
 
 <section class="home-section">
-  <p class="eyebrow">Polyglot</p>
+  <p class="eyebrow"><span class="sec-num">04</span> Polyglot</p>
   <h2 id="polyglot-strip">TURCH inside your host files.</h2>
   <p class="section-lede">
     TURCH blocks embedded in JavaScript, TypeScript, and Python share one
@@ -214,7 +241,7 @@
 <section class="home-section">
   <div class="split-section">
     <div class="split-copy">
-      <p class="eyebrow">Installation</p>
+      <p class="eyebrow"><span class="sec-num">05</span> Installation</p>
       <h2 id="install">Build the compiler from source.</h2>
       <p>
         The 0.2.0-beta source tree ships as source code (published 2026-12-28). There are no prebuilt binaries,
@@ -249,7 +276,7 @@
 </section>
 
 <section class="home-section" id="try-section">
-  <p class="eyebrow">Browser demo</p>
+  <p class="eyebrow"><span class="sec-num">06</span> Browser demo</p>
   <h2 id="try">Try TURCH without installing anything.</h2>
   <p class="section-lede">
     Edit the source and press <strong>Run</strong>. The program is interpreted
@@ -312,7 +339,7 @@ print(total)</textarea>
 </section>
 
 <section class="home-section">
-  <p class="eyebrow">Language snapshot</p>
+  <p class="eyebrow"><span class="sec-num">07</span> Language snapshot</p>
   <h2 id="language">Small enough to understand. Strict enough to trust.</h2>
   <p class="section-lede">
     The beta language is intentionally modest. Its rules are documented,
@@ -332,7 +359,7 @@ print(total)</textarea>
 </section>
 
 <section class="home-section">
-  <p class="eyebrow">Documentation</p>
+  <p class="eyebrow"><span class="sec-num">08</span> Documentation</p>
   <h2 id="documentation">Find the part you need.</h2>
   <div class="docs-index">
     <div class="docs-index-group">
@@ -356,7 +383,7 @@ print(total)</textarea>
 </section>
 
 <section class="home-section">
-  <p class="eyebrow">Principles</p>
+  <p class="eyebrow"><span class="sec-num">09</span> Principles</p>
   <h2 id="principles">What the beta is trying to prove.</h2>
   <ol class="principles">
     <li><strong>Clarity over surface area.</strong> A small language with complete rules is more useful than a large language full of exceptions.</li>
@@ -366,7 +393,7 @@ print(total)</textarea>
 </section>
 
 <section class="home-section closing-cta">
-  <p class="eyebrow">Start building</p>
+  <p class="eyebrow"><span class="sec-num">10</span> Start building</p>
   <h2 id="closing">Write TURCH today.</h2>
   <p class="closing-lede">
     One Rust binary, zero dependencies, offline-first. Build from source,

@@ -2723,7 +2723,7 @@ body,
 
 .bench-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 12px;
   margin: 20px 0 8px;
 }
@@ -2882,4 +2882,230 @@ body,
   border-radius: 999px;
   padding: 2px 9px;
   color: var(--text-muted);
+}
+
+/* ---- Rebellion II: lattice artwork, interactive diagram, progress, marquee ---- */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 120;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--tok-function));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.hero {
+  isolation: isolate;
+}
+
+.hero::after {
+  content: "TURCH";
+  position: absolute;
+  left: 50%;
+  bottom: -0.32em;
+  transform: translateX(-50%);
+  font-size: clamp(120px, 21vw, 300px);
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border-strong);
+  opacity: 0.32;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-aside {
+  perspective: 900px;
+}
+
+.hero-lattice {
+  position: absolute;
+  right: -70px;
+  top: -110px;
+  width: 380px;
+  height: 380px;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.lat-ring {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+
+.lat-ring-solid {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.lat-node {
+  fill: var(--text-faint);
+}
+
+.lat-node-red {
+  fill: #e5484d;
+}
+
+.lat-node-blue {
+  fill: #4f83f8;
+}
+
+.lat-mark {
+  fill: var(--text);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lattice-spin-slow {
+    transform-origin: 210px 210px;
+    animation: lattice-spin 46s linear infinite;
+  }
+
+  .lattice-spin-rev {
+    transform-origin: 210px 210px;
+    animation: lattice-spin-rev 34s linear infinite;
+  }
+}
+
+@keyframes lattice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lattice-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 13px 0;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 38px;
+  width: max-content;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee-move 36s linear infinite;
+  }
+}
+
+@keyframes marquee-move {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.sec-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  margin-right: 6px;
+}
+
+.diag-node[data-stage] {
+  cursor: pointer;
+  outline: none;
+}
+
+.diag-node[data-stage] rect {
+  transition:
+    stroke 160ms ease,
+    fill 160ms ease;
+}
+
+.diag-node[data-stage]:hover rect,
+.diag-node[data-stage]:focus-visible rect,
+.diag-node[data-stage].is-active rect {
+  stroke: var(--accent);
+  fill: var(--accent-soft);
+}
+
+.diag-node[data-stage]:focus-visible rect {
+  stroke-width: 2;
+}
+
+.diag-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 12px;
+  min-height: 64px;
+}
+
+.diag-detail-title {
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}
+
+.diag-detail-body {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.platform-card,
+.example-card,
+.concept-card,
+.cmd-card {
+  position: relative;
+}
+
+.platform-card::before,
+.example-card::before,
+.concept-card::before,
+.cmd-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    var(--accent-soft),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.platform-card:hover::before,
+.example-card:hover::before,
+.concept-card:hover::before,
+.cmd-card:hover::before {
+  opacity: 0.55;
+}
+
+/* Header safety: 8-item top nav yields to the drawer before it can collide with search/theme actions. */
+@media (max-width: 1180px) {
+  .top-nav { display: none; }
+  .menu-button { display: inline-flex; }
 }

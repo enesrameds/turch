@@ -16,22 +16,22 @@
         <path d="M0 0L10 5L0 10z" class="diag-arrowfill"></path>
       </marker>
     </defs>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="lexer" tabindex="0" role="button" aria-pressed="false" aria-label="lexer stage details">
       <rect x="16" y="34" width="132" height="52" rx="8"></rect>
       <text x="82" y="57" text-anchor="middle" class="diag-title">Source</text>
       <text x="82" y="74" text-anchor="middle" class="diag-sub">.turch files</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="lexer" tabindex="0" role="button" aria-pressed="false" aria-label="lexer stage details">
       <rect x="196" y="34" width="132" height="52" rx="8"></rect>
       <text x="262" y="57" text-anchor="middle" class="diag-title">Lexer</text>
       <text x="262" y="74" text-anchor="middle" class="diag-sub">tokens + spans</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="parser" tabindex="0" role="button" aria-pressed="false" aria-label="parser stage details">
       <rect x="376" y="34" width="132" height="52" rx="8"></rect>
       <text x="442" y="57" text-anchor="middle" class="diag-title">Parser</text>
       <text x="442" y="74" text-anchor="middle" class="diag-sub">AST</text>
     </g>
-    <g class="diag-node diag-node-accent">
+    <g class="diag-node diag-node-accent" data-stage="checker" tabindex="0" role="button" aria-pressed="false" aria-label="checker stage details">
       <rect x="556" y="34" width="308" height="52" rx="8"></rect>
       <text x="710" y="57" text-anchor="middle" class="diag-title">Checker</text>
       <text x="710" y="74" text-anchor="middle" class="diag-sub">types · scope · traits · modules</text>
@@ -42,27 +42,27 @@
     <path class="flow-line" d="M710 86 V120 H240 V142" marker-end="url(#arr)"></path>
     <path class="flow-line" d="M710 86 V120 H440 V142" marker-end="url(#arr)"></path>
     <path class="flow-line" d="M710 86 V142" marker-end="url(#arr)"></path>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="interpreter" tabindex="0" role="button" aria-pressed="false" aria-label="interpreter stage details">
       <rect x="150" y="150" width="180" height="58" rx="8"></rect>
       <text x="240" y="176" text-anchor="middle" class="diag-title">Interpreter</text>
       <text x="240" y="194" text-anchor="middle" class="diag-sub">semantic reference</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="vm" tabindex="0" role="button" aria-pressed="false" aria-label="vm stage details">
       <rect x="350" y="150" width="180" height="58" rx="8"></rect>
       <text x="440" y="176" text-anchor="middle" class="diag-title">Bytecode VM</text>
       <text x="440" y="194" text-anchor="middle" class="diag-sub">experimental · validated</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="ir" tabindex="0" role="button" aria-pressed="false" aria-label="ir stage details">
       <rect x="550" y="150" width="200" height="58" rx="8"></rect>
       <text x="650" y="176" text-anchor="middle" class="diag-title">IR → Native / WASM</text>
       <text x="650" y="194" text-anchor="middle" class="diag-sub">experimental · scalar subset</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="polyglot" tabindex="0" role="button" aria-pressed="false" aria-label="polyglot stage details">
       <rect x="150" y="256" width="180" height="52" rx="8"></rect>
       <text x="240" y="279" text-anchor="middle" class="diag-title">JS · TS · Python hosts</text>
       <text x="240" y="296" text-anchor="middle" class="diag-sub">embedded TURCH blocks</text>
     </g>
-    <g class="diag-node">
+    <g class="diag-node" data-stage="polyglot" tabindex="0" role="button" aria-pressed="false" aria-label="polyglot stage details">
       <rect x="350" y="256" width="180" height="52" rx="8"></rect>
       <text x="440" y="279" text-anchor="middle" class="diag-title">Polyglot bridge</text>
       <text x="440" y="296" text-anchor="middle" class="diag-sub">callbacks · shared refs</text>
@@ -71,6 +71,10 @@
     <path class="flow-line" d="M440 256 V216" marker-end="url(#arr)"></path>
     <path class="flow-line" d="M330 282 H308 V216" marker-end="url(#arr)"></path>
   </svg>
+  <div class="diag-detail" aria-live="polite">
+    <strong class="diag-detail-title">Checker</strong>
+    <span class="diag-detail-body">Static types, scope, traits, and modules. Execution begins only after the checker succeeds — the interpreter is the reference every engine is measured against.</span>
+  </div>
   <figcaption>Frontend first, engines second: execution begins only after the checker succeeds. The interpreter is the reference every other engine is measured against.</figcaption>
 </figure>
 

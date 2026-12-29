@@ -222,6 +222,7 @@ function renderHeader() {
     .map((item) => `<a href="${item.href}">${escapeHtml(item.label)}</a>`)
     .join("\n        ");
   return `<a class="skip-link" href="#home" data-skip>Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#home" aria-label="TURCH home">
