@@ -3252,3 +3252,236 @@ body::after {
 .bench-bar {
   transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* ---- Rebellion IV (swarm): per-page visual systems ---- */
+
+.runtime-strip {
+  margin-top: 26px;
+}
+
+.manifesto {
+  text-align: center;
+  padding: clamp(56px, 8vw, 96px) 0;
+}
+
+.manifesto-line {
+  display: block;
+  font-size: clamp(30px, 5.4vw, 58px);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  color: var(--text);
+}
+
+.manifesto-sub {
+  color: var(--text-muted);
+  max-width: 58ch;
+  margin: 22px auto 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.scope-diagram {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 16px;
+  margin: 18px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scope-box {
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.scope-box-inner {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-left: 22px;
+}
+
+.scope-var {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.scope-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.flow-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0 8px;
+}
+
+.flow-chip {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.flow-caption {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+.exit-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 20px 0 26px;
+}
+
+.exit-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.exit-code {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.exit-label {
+  font-weight: 650;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.exit-card span:last-child {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.stream-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 6px;
+}
+
+.stream-chip {
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.stream-chip-out {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stream-chip-err {
+  border-color: var(--tok-function);
+  color: var(--tok-function);
+}
+
+.stream-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0;
+  margin: 24px 0 30px;
+  position: relative;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.timeline-item {
+  position: relative;
+  padding: 22px 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+
+.timeline-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.timeline-title {
+  font-weight: 680;
+  font-size: 15px;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.timeline-body {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.poly-diagram-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.65;
+  margin-top: 10px;
+}

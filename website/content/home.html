@@ -110,6 +110,15 @@ print("Hello, TURCH!")</code><span class="hero-caret" aria-hidden="true"></span>
       </table>
     </div>
   </div>
+  <figure class="bench-viz runtime-strip" aria-label="Runtime comparison: interpreter versus VM, measured 2026-12-28">
+    <figcaption>Runtime comparison — interpreter vs VM. Measured 2026-12-28, median of 7 runs; reproduce with <code>benchmarks/run_bench.py</code>. Bar widths are relative to loop_1m interpreter (258.1 ms = 100%). The bytecode VM is experimental and covers a scalar subset; the interpreter is the semantic reference.</figcaption>
+    <div class="bench-row runtime-row"><span class="bench-label runtime-label">loop_1m · interpreter</span><span class="bench-track runtime-track"><span class="bench-bar bar-interp runtime-bar runtime-bar-interp" style="width:100%"></span></span><span class="bench-value runtime-value">258.1 ms</span></div>
+    <div class="bench-row runtime-row"><span class="bench-label runtime-label">loop_1m · VM</span><span class="bench-track runtime-track"><span class="bench-bar bar-vm runtime-bar runtime-bar-vm" style="width:39.6%"></span></span><span class="bench-value runtime-value">102.1 ms</span></div>
+    <div class="bench-row runtime-row"><span class="bench-label runtime-label">calls_100k · interpreter</span><span class="bench-track runtime-track"><span class="bench-bar bar-interp runtime-bar runtime-bar-interp" style="width:38.1%"></span></span><span class="bench-value runtime-value">98.4 ms</span></div>
+    <div class="bench-row runtime-row"><span class="bench-label runtime-label">calls_100k · VM</span><span class="bench-track runtime-track"><span class="bench-bar bar-vm runtime-bar runtime-bar-vm" style="width:26.6%"></span></span><span class="bench-value runtime-value">68.6 ms</span></div>
+    <div class="bench-row runtime-row"><span class="bench-label runtime-label">fib_25 · interpreter</span><span class="bench-track runtime-track"><span class="bench-bar bar-interp runtime-bar runtime-bar-interp" style="width:57.7%"></span></span><span class="bench-value runtime-value">148.9 ms</span></div>
+    <div class="bench-row runtime-row"><span class="bench-label runtime-label">fib_25 · VM</span><span class="bench-track runtime-track"><span class="bench-bar bar-vm runtime-bar runtime-bar-vm" style="width:54.9%"></span></span><span class="bench-value runtime-value">141.8 ms</span></div>
+  </figure>
 </section>
 
 <section class="home-section">
@@ -402,6 +411,15 @@ print(total)</textarea>
     <li><strong>Honesty over presentation.</strong> Every implemented feature is tested. Every planned feature is labeled as such.</li>
     <li><strong>Architecture before speed.</strong> The frontend is separated from execution so a bytecode VM or native backend can replace the interpreter later.</li>
   </ol>
+</section>
+
+<section class="home-section manifesto">
+  <h2 id="manifesto">
+    <span class="manifesto-line">One language.</span>
+    <span class="manifesto-line">Every engine measured.</span>
+    <span class="manifesto-line">Nothing claimed without a test.</span>
+  </h2>
+  <p class="manifesto-sub">The tree-walking interpreter is the semantic reference; the bytecode VM is an experimental subset. TURCH 0.2.0-beta is early development — not production-ready, and not a sandbox.</p>
 </section>
 
 <section class="home-section closing-cta">

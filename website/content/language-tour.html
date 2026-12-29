@@ -231,6 +231,20 @@ fn total(price: Int) -> Int {
 
 {{example:conditions}}
 
+<div class="flow-chain" aria-label="If, else if, else chain">
+  <code class="flow-chip">if age &gt;= 18</code>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <code class="flow-chip">{ print("Adult") }</code>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <code class="flow-chip">else if age &lt; 13 { print("Child") }</code>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <code class="flow-chip">else { print("Teenager") }</code>
+  <p class="flow-caption">
+    Braces are mandatory around every branch, and each condition must be
+    <code>Bool</code> — there is no truthiness.
+  </p>
+</div>
+
 <h2 id="loops">Loops</h2>
 
 <p>
@@ -375,6 +389,20 @@ print(S { n: 2 }.duplicate().n)   // 2</code></pre>
 
 {{code:scope}}
 
+<div class="scope-diagram" aria-label="Shadowing: inner name shadows outer name, outer binding restored after the block">
+  <div class="scope-box">
+    <code class="scope-var">let name = "Enes"</code>
+    <div class="scope-box-inner">
+      <code class="scope-var">let name = "Shadowed"</code>
+    </div>
+    <p class="scope-note">
+      Inside the inner block, <code>print(name)</code> prints
+      <code>"Shadowed"</code>. When the block ends, the outer binding is
+      restored, so <code>print(name)</code> prints <code>"Enes"</code> again.
+    </p>
+  </div>
+</div>
+
 <h2 id="printing">Printing</h2>
 
 <p>
@@ -470,6 +498,20 @@ print(helper.double(21))</code></pre>
 </p>
 
 {{code:result}}
+
+<div class="flow-chain" aria-label="Result propagation with the question mark operator">
+  <code class="flow-chip">divide(a, b)</code>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <code class="flow-chip">let value = divide(a, b)?</code>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <code class="flow-chip">Err("Division by zero")</code>
+  <p class="flow-caption">
+    <code>?</code> unwraps the <code>Ok</code> value; on <code>Err</code> it
+    returns that <code>Err(...)</code> early from the enclosing
+    <code>Result</code>-returning function. There are no exceptions:
+    <code>Err</code> is a value.
+  </p>
+</div>
 
 <p>
   <code>Ok</code> and <code>Err</code> require the enclosing function to declare

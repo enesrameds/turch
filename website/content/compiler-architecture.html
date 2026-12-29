@@ -356,6 +356,43 @@ print(z)</code>
   See <code>docs/POLYGLOT_COMPATIBILITY.md</code> for the per-language matrix.
 </p>
 
+<figure class="diagram-wrap">
+  <svg viewBox="0 0 880 180" role="img" aria-label="Polyglot flow diagram: a JavaScript, TypeScript, or Python host file passes through the scanner and extractor to the persistent bridge process, which runs TURCH blocks in the interpreter. Errors return to the host file along a lower arrow labeled mapped errors.">
+    <title>Polyglot flow: host file to interpreter and back</title>
+    <defs>
+      <marker id="poly-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" class="diag-arrowfill"></path>
+      </marker>
+    </defs>
+    <g class="diag-node">
+      <rect x="16" y="30" width="180" height="64" rx="8"></rect>
+      <text x="106" y="58" text-anchor="middle" class="diag-title">JS / TS / Python</text>
+      <text x="106" y="76" text-anchor="middle" class="diag-sub">host file</text>
+    </g>
+    <g class="diag-node">
+      <rect x="244" y="30" width="180" height="64" rx="8"></rect>
+      <text x="334" y="58" text-anchor="middle" class="diag-title">Scanner / extractor</text>
+      <text x="334" y="76" text-anchor="middle" class="diag-sub">embedded blocks</text>
+    </g>
+    <g class="diag-node">
+      <rect x="472" y="30" width="180" height="64" rx="8"></rect>
+      <text x="562" y="58" text-anchor="middle" class="diag-title">Bridge process</text>
+      <text x="562" y="76" text-anchor="middle" class="diag-sub">persistent bridge</text>
+    </g>
+    <g class="diag-node">
+      <rect x="700" y="30" width="164" height="64" rx="8"></rect>
+      <text x="782" y="58" text-anchor="middle" class="diag-title">Interpreter</text>
+      <text x="782" y="76" text-anchor="middle" class="diag-sub">runs TURCH blocks</text>
+    </g>
+    <path class="flow-line" d="M196 62 H236" marker-end="url(#poly-arr)"></path>
+    <path class="flow-line" d="M424 62 H464" marker-end="url(#poly-arr)"></path>
+    <path class="flow-line" d="M652 62 H692" marker-end="url(#poly-arr)"></path>
+    <path class="flow-line" d="M782 94 V148 H106 V98" marker-end="url(#poly-arr)"></path>
+    <text x="444" y="140" text-anchor="middle" class="diag-sub">mapped errors</text>
+  </svg>
+  <p class="poly-diagram-note">Copy semantics are the default across the bridge. Callbacks and shared references are opt-in through the persistent bridge process — one-shot mode rejects both, and closures cannot cross the bridge. Errors return along the lower arrow, mapped to host lines.</p>
+</figure>
+
 <p>
   The <code>polyglot</code> subsystem (<code>src/polyglot/</code>) embeds TURCH
   blocks in host-language source files. It is a separate layer: the TURCH

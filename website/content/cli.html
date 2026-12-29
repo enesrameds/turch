@@ -202,6 +202,12 @@ turch -h</code></pre>
 
 <h2 id="exit-codes">Exit codes</h2>
 
+<div class="exit-strip" aria-label="Exit codes at a glance">
+  <div class="exit-card"><span class="exit-code">0</span><span class="exit-label">Success</span><span>Program completed; check passed; version/help printed.</span></div>
+  <div class="exit-card"><span class="exit-code">1</span><span class="exit-label">Program failure</span><span>Lexical, syntax, type, or runtime error — diagnostics on stderr.</span></div>
+  <div class="exit-card"><span class="exit-code">2</span><span class="exit-label">CLI or I/O failure</span><span>Unknown command, missing or extra argument, unreadable file.</span></div>
+</div>
+
 <table>
   <thead><tr><th>Code</th><th>Meaning</th><th>Examples</th></tr></thead>
   <tbody>
@@ -218,6 +224,17 @@ turch -h</code></pre>
 </p>
 
 <h2 id="streams">Output streams</h2>
+
+<div class="stream-diagram" aria-label="Output streams">
+  <span class="stream-chip stream-chip-out">stdout — program output</span>
+  <span aria-hidden="true">→</span>
+  <span class="stream-chip stream-chip-err">stderr — diagnostics</span>
+</div>
+
+<p class="stream-note">
+  Program output goes to stdout and is preserved even when a runtime error
+  occurs; the error itself is appended to stderr, kept separate from the output.
+</p>
 
 <table>
   <thead><tr><th>Stream</th><th>Content</th></tr></thead>
