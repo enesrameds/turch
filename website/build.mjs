@@ -484,7 +484,7 @@ function renderDocument(renderedContent) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeHtml(pages[0].description)}">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#060708">
+  <meta name="theme-color" content="#05070d">
   <meta name="turch-version" content="${version}">
   <title>TURCH — One language. Multiple possibilities.</title>
   <link rel="icon" href="${favicon}" type="image/svg+xml">

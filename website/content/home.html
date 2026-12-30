@@ -238,6 +238,44 @@ print("Hello, TURCH!")</code><span class="hero-caret" aria-hidden="true"></span>
 </section>
 
 <section class="home-section">
+  <p class="eyebrow"><span class="sec-num">EX</span> Execution trace</p>
+  <h2 id="trace">Watch a program run.</h2>
+  <p class="section-lede">
+    Step through the opening loop of <code>examples/loops.turch</code>:
+    watch the loop variable and the accumulator change, line by line, until
+    the verified output appears.
+  </p>
+  <div class="trace-shell" id="trace-shell">
+    <div class="trace-code" aria-label="Program source">
+      <span class="trace-line" data-line="0">let total = 0</span>
+      <span class="trace-line" data-line="1">for number in 1..11 {</span>
+      <span class="trace-line" data-line="2">    total = total + number</span>
+      <span class="trace-line" data-line="3">}</span>
+      <span class="trace-line" data-line="4">print("Sum from 1 to 10:")</span>
+      <span class="trace-line" data-line="5">print(total)</span>
+    </div>
+    <div class="trace-state">
+      <div class="trace-vars" aria-label="Variable state">
+        <span class="trace-var"><span class="trace-var-name">number</span><span class="trace-var-value" id="trace-var-number">—</span></span>
+        <span class="trace-var"><span class="trace-var-name">total</span><span class="trace-var-value" id="trace-var-total">—</span></span>
+      </div>
+      <pre class="trace-output" id="trace-output" aria-live="polite" aria-label="Program output so far"></pre>
+      <p class="trace-status" id="trace-status" aria-live="polite">Press Step or Play to begin.</p>
+      <div class="trace-controls">
+        <button type="button" class="filter-btn" id="trace-step">Step</button>
+        <button type="button" class="filter-btn" id="trace-play" aria-pressed="false">Play</button>
+        <button type="button" class="filter-btn" id="trace-reset">Reset</button>
+      </div>
+      <p class="trace-note">
+        Simulated in your browser for learning — the real compiler runs this
+        exact program from <code>examples/loops.turch</code>; final output
+        verified against <code>turch run</code>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="home-section">
   <p class="eyebrow"><span class="sec-num">04</span> Polyglot</p>
   <h2 id="polyglot-strip">TURCH inside your host files.</h2>
   <p class="section-lede">

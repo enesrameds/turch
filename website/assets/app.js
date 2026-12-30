@@ -42,7 +42,7 @@
     themeToggle.setAttribute("aria-label", `Use ${next} theme`);
     themeToggle.setAttribute("title", `Use ${next} theme`);
     if (themeColor) {
-      themeColor.setAttribute("content", effectiveTheme() === "dark" ? "#060708" : "#fbfbfa");
+      themeColor.setAttribute("content", effectiveTheme() === "dark" ? "#05070d" : "#f2f5f9");
     }
   }
 
@@ -1026,6 +1026,77 @@
         });
       });
     });
+  })();
+
+  // Execution trace explorer ----------------------------------------------
+  // Simulated step-through of examples/loops.turch (opening loop). The
+  // step data is computed from the program semantics here and its final
+  // output was verified against `turch run examples/loops.turch`.
+  (() => {
+    const shell = document.getElementById("trace-shell");
+    if (!shell) return;
+    const lines = [...shell.querySelectorAll(".trace-line")];
+    const varNumber = document.getElementById("trace-var-number");
+    const varTotal = document.getElementById("trace-var-total");
+    const output = document.getElementById("trace-output");
+    const status = document.getElementById("trace-status");
+    const stepBtn = document.getElementById("trace-step");
+    const playBtn = document.getElementById("trace-play");
+    const resetBtn = document.getElementById("trace-reset");
+    const reduced = !window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
+    const steps = [];
+    let total = 0;
+    steps.push({ line: 0, number: "\u2014", total: 0, out: "", note: "total starts at 0" });
+    for (let n = 1; n <= 10; n += 1) {
+      steps.push({ line: 1, number: n, total, out: "", note: `number = ${n} \u2014 inside the exclusive range 1..11` });
+      const before = total;
+      total += n;
+      steps.push({ line: 2, number: n, total, out: "", note: `total = ${before} + ${n} = ${total}` });
+    }
+    steps.push({ line: 1, number: 11, total, out: "", note: "number reaches 11 \u2014 loop ends (11 is excluded)" });
+    steps.push({ line: 4, number: 11, total, out: "Sum from 1 to 10:\n", note: 'print("Sum from 1 to 10:")' });
+    steps.push({ line: 5, number: 11, total, out: `Sum from 1 to 10:\n${total}\n`, note: "print(total) \u2014 the verified output" });
+
+    let index = -1;
+    let playing = null;
+    function render() {
+      lines.forEach((line) => {
+        line.classList.toggle("is-active", index >= 0 && Number(line.dataset.line) === steps[index].line);
+      });
+      if (index < 0) {
+        if (varNumber) varNumber.textContent = "\u2014";
+        if (varTotal) varTotal.textContent = "\u2014";
+        if (output) output.textContent = "";
+        if (status) status.textContent = "Press Step or Play to begin.";
+        return;
+      }
+      const s = steps[index];
+      if (varNumber) varNumber.textContent = String(s.number);
+      if (varTotal) varTotal.textContent = String(s.total);
+      if (output) output.textContent = s.out;
+      if (status) status.textContent = `Step ${index + 1} of ${steps.length} \u2014 ${s.note}`;
+    }
+    function stopPlay() {
+      if (playing !== null) { window.clearInterval(playing); playing = null; }
+      if (playBtn) { playBtn.textContent = "Play"; playBtn.setAttribute("aria-pressed", "false"); }
+    }
+    function advance() {
+      if (index < steps.length - 1) index += 1;
+      render();
+      if (index >= steps.length - 1) stopPlay();
+    }
+    stepBtn?.addEventListener("click", () => { stopPlay(); advance(); });
+    resetBtn?.addEventListener("click", () => { stopPlay(); index = -1; render(); });
+    playBtn?.addEventListener("click", () => {
+      if (playing !== null) { stopPlay(); return; }
+      if (reduced) { advance(); return; }
+      if (index >= steps.length - 1) index = -1;
+      playBtn.textContent = "Pause";
+      playBtn.setAttribute("aria-pressed", "true");
+      playing = window.setInterval(advance, 650);
+    });
+    render();
   })();
 
   // Initial route -------------------------------------------------------
