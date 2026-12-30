@@ -31,9 +31,4 @@ benchmarks/*.exe
 /RELEASE_HISTORY_AUDIT.md
 /OVERNIGHT_PROGRESS.md
 
-# 80-phase mission documents are public deliverables of that mission.
-!/TURCH_80_PHASE_PROGRESS.md
-!/TURCH_80_PHASE_REPORT.md
-!/TURCH_80_PHASE_DECISIONS.md
-!/TURCH_80_PHASE_FINDINGS.md
 
